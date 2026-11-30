@@ -22,10 +22,12 @@ class MovimientoController extends Controller
     public function index(Request $request): View
     {
         $estado = EstadoMovimiento::tryFrom((string) $request->query('estado'));
+        $tipo = TipoMovimiento::tryFrom((string) $request->query('tipo'));
 
         return view('movimientos.index', [
-            'movimientos' => $this->movimientos->all($estado, $request->query('buscar')),
+            'movimientos' => $this->movimientos->all($estado, $request->query('buscar'), $tipo),
             'estadoActual' => $estado,
+            'tipoActual' => $tipo,
         ]);
     }
 

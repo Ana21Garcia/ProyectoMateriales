@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AjustesController extends Controller
 {
@@ -16,6 +17,11 @@ class AjustesController extends Controller
     public function index(): View
     {
         return view('ajustes.index');
+    }
+
+    public function verFoto(): StreamedResponse
+    {
+        return $this->perfil->respuestaFoto() ?? abort(404);
     }
 
     public function actualizarFoto(Request $request): RedirectResponse

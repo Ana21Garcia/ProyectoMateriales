@@ -3,8 +3,8 @@
 namespace App\Http\Requests;
 
 use App\Repositories\PerfilRepository;
+use App\Rules\ContrasenaSegura;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Validator;
 
 class CambiarContrasenaRequest extends FormRequest
@@ -26,7 +26,7 @@ class CambiarContrasenaRequest extends FormRequest
     {
         return [
             'contrasena_actual' => ['required', 'string'],
-            'contrasena' => ['required', 'string', 'confirmed', 'different:contrasena_actual', Password::min(8)->letters()->numbers()],
+            'contrasena' => ['required', 'string', 'max:72', new ContrasenaSegura, 'confirmed', 'different:contrasena_actual'],
         ];
     }
 
@@ -55,9 +55,7 @@ class CambiarContrasenaRequest extends FormRequest
             'contrasena.required' => 'Escribe la nueva contraseña.',
             'contrasena.confirmed' => 'La confirmación no coincide con la nueva contraseña.',
             'contrasena.different' => 'La nueva contraseña debe ser distinta a la actual.',
-            'contrasena.min' => 'La nueva contraseña debe tener al menos 8 caracteres.',
-            'contrasena.letters' => 'La nueva contraseña debe incluir al menos una letra.',
-            'contrasena.numbers' => 'La nueva contraseña debe incluir al menos un número.',
+            'contrasena.max' => 'La contraseña no debe pasar de 72 caracteres.',
         ];
     }
 }

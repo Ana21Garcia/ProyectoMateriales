@@ -37,7 +37,7 @@
 
             @if ($perfilActual->foto_url)
                 <form method="POST" action="{{ route('ajustes.foto.eliminar') }}" class="mt-3"
-                      onsubmit="return confirm('¿Quitar tu foto de perfil?')">
+                      data-confirmar="eliminar" data-confirmar-titulo="¿Quitar tu foto de perfil?" data-confirmar-texto="">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="w-full text-sm font-semibold text-guinda hover:underline">Quitar foto</button>
@@ -48,7 +48,7 @@
         {{-- Cambio de contraseña --}}
         <section class="card p-6 lg:col-span-3" aria-labelledby="titulo-contrasena">
             <h2 id="titulo-contrasena" class="text-lg font-bold">Cambiar contraseña</h2>
-            <p class="mt-1 text-sm text-slate-500">Mínimo 8 caracteres, con al menos una letra y un número.</p>
+            <p class="mt-1 text-sm text-slate-500">Mínimo 8 caracteres, con al menos una mayúscula, un número y un carácter especial.</p>
 
             <form method="POST" action="{{ route('ajustes.contrasena') }}" id="form-contrasena" class="mt-6 space-y-5">
                 @csrf
@@ -70,7 +70,10 @@
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
                             </button>
                         </div>
-                        @error($campo, 'contrasena') <p class="form-error">{{ $message }}</p> @enderror
+                        @if ($campo === 'contrasena')
+                            <x-requisitos-contrasena campo="contrasena" />
+                        @endif
+                        @error($campo, 'contrasena') <p class="form-error" role="alert">{{ $message }}</p> @enderror
                     </div>
                 @endforeach
 

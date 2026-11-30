@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\ContrasenaSegura;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Password;
 
 class RestablecerContrasenaRequest extends FormRequest
 {
@@ -18,9 +18,9 @@ class RestablecerContrasenaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'token' => ['required', 'string'],
+            'codigo' => ['required', 'digits:6'],
             'correo' => ['required', 'string', 'email'],
-            'contrasena' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
+            'contrasena' => ['required', 'string', 'max:72', new ContrasenaSegura, 'confirmed'],
         ];
     }
 
@@ -30,14 +30,13 @@ class RestablecerContrasenaRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'token.required' => 'El enlace de recuperación no es válido. Solicita uno nuevo.',
+            'codigo.required' => 'Escribe el código de 6 números que te llegó por correo.',
+            'codigo.digits' => 'El código debe tener exactamente 6 números.',
             'correo.required' => 'Escribe tu correo electrónico.',
             'correo.email' => 'Escribe un correo electrónico válido.',
             'contrasena.required' => 'Escribe la nueva contraseña.',
             'contrasena.confirmed' => 'La confirmación no coincide con la nueva contraseña.',
-            'contrasena.min' => 'La nueva contraseña debe tener al menos 8 caracteres.',
-            'contrasena.letters' => 'La nueva contraseña debe incluir al menos una letra.',
-            'contrasena.numbers' => 'La nueva contraseña debe incluir al menos un número.',
+            'contrasena.max' => 'La contraseña no debe pasar de 72 caracteres.',
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Usuario;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -54,11 +55,12 @@ class IniciarSesionRequest extends FormRequest
         $this->asegurarQueNoEsteBloqueado();
 
         $credenciales = [
-            'email' => $this->string('correo')->lower()->toString(),
+            'Correo_Usuario' => $this->string('correo')->lower()->toString(),
             'password' => $this->string('contrasena')->toString(),
+            'Estatus' => Usuario::ACTIVO,
         ];
 
-        if (! Auth::attempt($credenciales, $this->boolean('recordarme'))) {
+        if (! Auth::attempt($credenciales)) {
             RateLimiter::hit($this->claveDeIntentos());
 
             throw ValidationException::withMessages([

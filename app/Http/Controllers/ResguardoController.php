@@ -9,6 +9,7 @@ use App\Repositories\ResguardoRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ResguardoController extends Controller
 {
@@ -71,6 +72,14 @@ class ResguardoController extends Controller
         return redirect()
             ->route('resguardos.show', $resguardo)
             ->with('status', 'Resguardo actualizado.');
+    }
+
+    /**
+     * Entrega la foto del mueble solo a usuarios con sesión iniciada.
+     */
+    public function foto(int $resguardo): StreamedResponse
+    {
+        return $this->resguardos->respuestaFoto($resguardo) ?? abort(404);
     }
 
     public function destroy(int $resguardo): RedirectResponse

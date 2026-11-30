@@ -3,6 +3,7 @@
     - La lupa envía la búsqueda (también funciona con Enter).
     - Al elegir un estado se filtra automáticamente.
     Variables: $ruta, $placeholder, $estados (casos del enum) y $estadoActual.
+    Opcionales: $tipos y $tipoActual para filtrar por tipo de movimiento.
 --}}
 <form method="GET" action="{{ $ruta }}" class="flex flex-wrap items-end gap-3 border-b border-slate-200 p-4" role="search">
     <div class="min-w-60 flex-1">
@@ -31,7 +32,19 @@
         </select>
     </div>
 
-    @if (filled(request('buscar')) || $estadoActual)
+    @isset($tipos)
+        <div class="w-48">
+            <label for="tipo" class="form-label">Tipo de movimiento</label>
+            <select id="tipo" name="tipo" class="form-input" onchange="this.form.requestSubmit()">
+                <option value="">Todos</option>
+                @foreach ($tipos as $tipo)
+                    <option value="{{ $tipo->value }}" @selected($tipoActual === $tipo)>{{ $tipo->label() }}</option>
+                @endforeach
+            </select>
+        </div>
+    @endisset
+
+    @if (filled(request('buscar')) || $estadoActual || ($tipoActual ?? null))
         <a href="{{ $ruta }}" class="btn btn-secondary">Limpiar</a>
     @endif
 </form>

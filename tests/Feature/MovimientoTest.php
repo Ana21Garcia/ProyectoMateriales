@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -11,12 +11,17 @@ class MovimientoTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Carga los datos de ejemplo (InventarioEjemploSeeder) antes de cada prueba.
+     */
+    protected bool $seed = true;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->withoutMiddleware(ValidateCsrfToken::class);
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(Usuario::factory()->create());
     }
 
     public function test_las_vistas_de_movimientos_cargan(): void
@@ -97,6 +102,47 @@ class MovimientoTest extends TestCase
         $this->delete(route('movimientos.destroy', 1))->assertSessionHas('error');
         $this->patch(route('movimientos.estado', 1), ['estado_mov' => 'baja'])->assertSessionHas('error');
         $this->patch(route('movimientos.estado', 2), ['estado_mov' => 'en_curso'])->assertSessionHasErrors('estado_mov');
+    }
+
+    public function test_filtra_por_tipo_de_movimiento(): void
+    {
+        $this->get(route('movimientos.index', ['tipo' => 'baja']))
+            ->assertOk()
+            ->assertSee('Impresora multifuncional')
+            ->assertDontSee('Proyector');
+
+        $this->get(route('movimientos.index', ['tipo' => 'prestamo']))
+            ->assertOk()
+            ->assertSee('Proyector')
+            ->assertDontSee('Impresora multifuncional');
+    }
+
+    public function test_una_baja_no_pide_area_destino_y_al_completarla_da_de_baja_el_mueble(): void
+    {
+        $this->post(route('movimientos.store'), [
+            'id_mueble' => 5, 'tipo_mov' => 'baja', 'fech_mov' => '2026-11-26', 'observaciones_mov' => 'Gavetas rotas.',
+        ])->assertSessionHasNoErrors()->assertRedirect(route('movimientos.show', 6));
+
+        $this->assertDatabaseHas('movimientos', ['Id_mov' => 6, 'Tipo_mov' => 'baja', 'Id_Area_Origen' => 3, 'Id_Area_Destino' => null]);
+        $this->get(route('movimientos.show', 6))->assertSee('Baja del inventario');
+
+        $this->patch(route('movimientos.estado', 6), ['estado_mov' => 'completada']);
+        $this->assertDatabaseHas('mueble', ['Id_Mueble' => 5, 'Estado_Mueble' => 'Baja', 'Id_Area' => 3]);
+    }
+
+    public function test_un_traslado_si_pide_area_destino(): void
+    {
+        $this->post(route('movimientos.store'), [
+            'id_mueble' => 5, 'tipo_mov' => 'traslado', 'fech_mov' => '2026-11-26',
+        ])->assertSessionHasErrors(['id_area_destino' => 'Selecciona el área destino del movimiento.']);
+    }
+
+    public function test_completar_guarda_el_cambio_en_la_base(): void
+    {
+        $this->patch(route('movimientos.estado', 2), ['estado_mov' => 'completada']);
+
+        $this->assertDatabaseHas('movimientos', ['Id_mov' => 2, 'Estado_mov' => 'completada', 'FechVal_mov' => now()->toDateString()]);
+        $this->assertDatabaseHas('mueble', ['Id_Mueble' => 4, 'Id_Area' => 3]);
     }
 
     public function test_elimina_un_movimiento_en_curso(): void

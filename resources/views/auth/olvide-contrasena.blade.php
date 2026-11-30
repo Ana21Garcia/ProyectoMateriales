@@ -1,7 +1,7 @@
 @extends('layouts.invitado')
 
 @section('title', 'Recuperar contraseña')
-@section('subtitle', 'Escribe tu correo y te enviaremos un enlace para crear una nueva contraseña.')
+@section('subtitle', 'Escribe tu correo y te enviaremos un código de 6 números para crear una nueva contraseña.')
 
 @section('content')
     <form method="POST" action="{{ route('password.email') }}" class="space-y-5" novalidate>
@@ -19,8 +19,12 @@
             @enderror
         </div>
 
-        <button type="submit" class="btn btn-primary w-full py-2.5">Enviar enlace de recuperación</button>
+        <button type="submit" class="btn btn-primary w-full py-2.5">Enviar código</button>
     </form>
+
+    <a href="{{ route('password.reset') }}" class="mt-4 block text-center text-sm text-slate-500 transition duration-150 hover:text-institucional hover:underline motion-reduce:transition-none">
+        Ya tengo un código
+    </a>
 
     <a href="{{ route('login') }}" class="mt-6 block text-center text-sm font-semibold text-institucional transition duration-150 hover:text-oscuro hover:underline focus-visible:ring-2 focus-visible:ring-institucional focus-visible:outline-none motion-reduce:transition-none">
         ← Volver a iniciar sesión

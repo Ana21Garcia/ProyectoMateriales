@@ -6,7 +6,7 @@
     <title>@yield('title') · Recursos Materiales</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @fonts
-    @vite(['resources/css/app.css'])
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col bg-fondo font-sans text-oscuro antialiased">
     <div class="h-1 bg-lima"></div>
@@ -45,5 +45,6 @@
         <div class="h-1 bg-lima"></div>
         <p class="px-4 py-3 text-center text-sm">© 2026 · Departamento de Recursos y Materiales</p>
     </footer>
+    @stack('scripts')
 </body>
 </html>

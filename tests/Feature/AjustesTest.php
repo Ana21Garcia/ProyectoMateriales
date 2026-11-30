@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
+use App\Models\Usuario;
 use App\Repositories\PerfilRepository;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -21,12 +21,14 @@ class AjustesTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware(ValidateCsrfToken::class);
-        Storage::fake('public');
+        Storage::fake('local');
 
-        $this->actingAs(User::factory()->create([
-            'name' => 'María López Hernández',
-            'email' => 'maria.lopez@itssmt.edu.mx',
-            'password' => self::CONTRASENA_ACTUAL,
+        $this->actingAs(Usuario::factory()->create([
+            'Nombre_Usuario' => 'María',
+            'APaterno_Usuario' => 'López',
+            'AMaterno_Responsable' => 'Hernández',
+            'Correo_Usuario' => 'maria.lopez@itssmt.edu.mx',
+            'Contra_Usuario' => self::CONTRASENA_ACTUAL,
         ]));
     }
 
@@ -48,24 +50,24 @@ class AjustesTest extends TestCase
     {
         $this->put(route('ajustes.contrasena'), [
             'contrasena_actual' => self::CONTRASENA_ACTUAL,
-            'contrasena' => 'nuevaClave123',
-            'contrasena_confirmation' => 'nuevaClave123',
+            'contrasena' => 'NuevaClave123$',
+            'contrasena_confirmation' => 'NuevaClave123$',
         ])->assertRedirect(route('ajustes.index'))->assertSessionHasNoErrors();
 
-        $this->assertTrue(app(PerfilRepository::class)->verificarContrasena('nuevaClave123'));
+        $this->assertTrue(app(PerfilRepository::class)->verificarContrasena('NuevaClave123$'));
     }
 
     public function test_valida_el_cambio_de_contrasena(): void
     {
         $this->put(route('ajustes.contrasena'), [
             'contrasena_actual' => 'incorrecta1',
-            'contrasena' => 'nuevaClave123',
-            'contrasena_confirmation' => 'nuevaClave123',
+            'contrasena' => 'NuevaClave123$',
+            'contrasena_confirmation' => 'NuevaClave123$',
         ])->assertSessionHasErrorsIn('contrasena', 'contrasena_actual');
 
         $this->put(route('ajustes.contrasena'), [
             'contrasena_actual' => self::CONTRASENA_ACTUAL,
-            'contrasena' => 'nuevaClave123',
+            'contrasena' => 'NuevaClave123$',
             'contrasena_confirmation' => 'otraClave123',
         ])->assertSessionHasErrorsIn('contrasena', 'contrasena');
 
@@ -83,12 +85,13 @@ class AjustesTest extends TestCase
         $this->post(route('ajustes.foto'), ['foto' => UploadedFile::fake()->image('yo.jpg')])
             ->assertRedirect(route('ajustes.index'));
 
-        $archivos = Storage::disk('public')->files('fotos-perfil');
+        $archivos = Storage::disk('local')->files('fotos-perfil');
         $this->assertCount(1, $archivos);
-        $this->get(route('ajustes.index'))->assertSee($archivos[0]);
+        $this->get(route('ajustes.index'))->assertSee(route('ajustes.foto.ver'));
+        $this->get(route('ajustes.foto.ver'))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
 
         $this->delete(route('ajustes.foto.eliminar'))->assertRedirect(route('ajustes.index'));
-        $this->assertCount(0, Storage::disk('public')->files('fotos-perfil'));
+        $this->assertCount(0, Storage::disk('local')->files('fotos-perfil'));
     }
 
     public function test_rechaza_archivos_que_no_son_imagen(): void

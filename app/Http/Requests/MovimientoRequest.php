@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\Estatus;
 use App\Enums\TipoMovimiento;
 use App\Repositories\CatalogoRepository;
 use App\Repositories\MovimientoRepository;
@@ -21,12 +22,9 @@ class MovimientoRequest extends FormRequest
      */
     public function rules(): array
     {
-        $catalogo = app(CatalogoRepository::class);
-
-        // Al conectar la base: Rule::exists('muebles', 'id_mueble') y Rule::exists('areas', 'id_area').
         return [
-            'id_mueble' => ['required', 'integer', Rule::in($catalogo->muebles()->keys())],
-            'id_area_destino' => ['required', 'integer', Rule::in($catalogo->areas()->keys())],
+            'id_mueble' => ['required', 'integer', Rule::exists('mueble', 'Id_Mueble')],
+            'id_area_destino' => ['nullable', 'required_unless:tipo_mov,'.TipoMovimiento::Baja->value, 'integer', Rule::exists('area', 'Id_Area')->where('Estatus', Estatus::Activo->value)],
             'tipo_mov' => ['required', Rule::enum(TipoMovimiento::class)],
             'fech_mov' => ['required', 'date'],
             'observaciones_mov' => ['nullable', 'string', 'max:500'],
@@ -53,7 +51,9 @@ class MovimientoRequest extends FormRequest
                     $validator->errors()->add('id_mueble', 'Este mueble está dado de baja y no se puede mover.');
                 }
 
-                if ($mueble->id_area === $this->integer('id_area_destino')) {
+                $tipo = TipoMovimiento::from($this->input('tipo_mov'));
+
+                if ($tipo->requiereAreaDestino() && $mueble->id_area === $this->integer('id_area_destino')) {
                     $validator->errors()->add('id_area_destino', 'El área destino debe ser distinta al área actual del mueble.');
                 }
 
@@ -61,6 +61,16 @@ class MovimientoRequest extends FormRequest
                     $validator->errors()->add('id_mueble', 'Este mueble ya tiene un movimiento en curso.');
                 }
             },
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'id_area_destino.required_unless' => 'Selecciona el área destino del movimiento.',
         ];
     }
 

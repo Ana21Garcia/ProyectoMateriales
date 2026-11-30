@@ -15,6 +15,8 @@
             ['ruta' => null, 'patron' => null, 'texto' => 'Muebles'],
             ['ruta' => 'movimientos.index', 'patron' => 'movimientos.*', 'texto' => 'Movimientos'],
             ['ruta' => 'resguardos.index', 'patron' => 'resguardos.*', 'texto' => 'Resguardos'],
+            ['ruta' => 'areas.index', 'patron' => 'areas.*', 'texto' => 'Áreas'],
+            ['ruta' => 'reportes.index', 'patron' => 'reportes.*', 'texto' => 'Reportes'],
             ['ruta' => null, 'patron' => null, 'texto' => 'Inventario'],
         ];
     @endphp

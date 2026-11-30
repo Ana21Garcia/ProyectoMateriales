@@ -48,9 +48,9 @@
             </div>
             <div>
                 <label for="id_area_destino" class="form-label">Área destino</label>
-                <select id="id_area_destino" name="id_area_destino" class="form-input" required>
+                <select id="id_area_destino" name="id_area_destino" class="form-input disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400" required>
                     <option value="">Selecciona un área…</option>
-                    @foreach ($areas->groupBy(fn ($area) => $area->edificio->nombre_edificio) as $edificio => $areasEdificio)
+                    @foreach ($areas->groupBy(fn ($area) => $area->edificio ? $area->edificio->nombre_edificio.' · Planta '.$area->edificio->planta : 'Sin edificio') as $edificio => $areasEdificio)
                         <optgroup label="{{ $edificio }}">
                             @foreach ($areasEdificio as $area)
                                 <option value="{{ $area->id_area }}" @selected($destinoSeleccionado == $area->id_area)>
@@ -60,6 +60,7 @@
                         </optgroup>
                     @endforeach
                 </select>
+                <p id="aviso-baja" class="mt-1 hidden text-xs text-vino">Una baja no lleva el mueble a otra área.</p>
                 @error('id_area_destino') <p class="form-error">{{ $message }}</p> @enderror
             </div>
         </div>
@@ -161,6 +162,21 @@
 
             selectMueble.addEventListener('change', actualizar);
             actualizar();
+
+            // En una baja no se elige área destino.
+            const selectTipo = document.getElementById('tipo_mov');
+            const avisoBaja = document.getElementById('aviso-baja');
+
+            function actualizarTipo() {
+                const esBaja = selectTipo.value === '{{ \App\Enums\TipoMovimiento::Baja->value }}';
+                selectDestino.disabled = esBaja;
+                selectDestino.required = !esBaja;
+                avisoBaja.classList.toggle('hidden', !esBaja);
+                if (esBaja) selectDestino.value = '';
+            }
+
+            selectTipo.addEventListener('change', actualizarTipo);
+            actualizarTipo();
         })();
     </script>
 @endpush

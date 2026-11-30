@@ -52,7 +52,7 @@
             <label for="id_ubi" class="form-label">Ubicación</label>
             <select id="id_ubi" name="id_ubi" class="form-input" required>
                 <option value="">Selecciona un área…</option>
-                @foreach ($areas->groupBy(fn ($area) => $area->edificio->nombre_edificio) as $edificio => $areasEdificio)
+                @foreach ($areas->groupBy(fn ($area) => $area->edificio ? $area->edificio->nombre_edificio.' · Planta '.$area->edificio->planta : 'Sin edificio') as $edificio => $areasEdificio)
                     <optgroup label="{{ $edificio }}">
                         @foreach ($areasEdificio as $area)
                             <option value="{{ $area->id_area }}" @selected(old('id_ubi', $resguardo?->id_ubi) == $area->id_area)>

@@ -3,7 +3,8 @@
 namespace App\Http\Requests;
 
 use App\Enums\EstadoResguardo;
-use App\Repositories\CatalogoRepository;
+use App\Enums\Estatus;
+use App\Models\Usuario;
 use App\Repositories\ResguardoRepository;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -21,13 +22,10 @@ class ResguardoRequest extends FormRequest
      */
     public function rules(): array
     {
-        $catalogo = app(CatalogoRepository::class);
-
-        // Al conectar la base: Rule::exists('muebles', 'id_mueble'), Rule::exists('usuarios', 'id_usuario')...
         return [
-            'id_mueble' => ['required', 'integer', Rule::in($catalogo->muebles()->keys())],
-            'id_usuario' => ['required', 'integer', Rule::in($catalogo->usuarios()->keys())],
-            'id_ubi' => ['required', 'integer', Rule::in($catalogo->areas()->keys())],
+            'id_mueble' => ['required', 'integer', Rule::exists('mueble', 'Id_Mueble')],
+            'id_usuario' => ['required', 'integer', Rule::exists('usuario', 'Id_Usuario')->where('Estatus', Usuario::ACTIVO)],
+            'id_ubi' => ['required', 'integer', Rule::exists('area', 'Id_Area')->where('Estatus', Estatus::Activo->value)],
             'fech_resguardo' => ['required', 'date'],
             'estado_resguardo' => ['required', Rule::enum(EstadoResguardo::class)],
             'foto_resguardo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],

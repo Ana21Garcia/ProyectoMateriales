@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -32,7 +32,7 @@ class SesionTest extends TestCase
 
     public function test_inicia_sesion_con_correo_y_contrasena(): void
     {
-        $usuario = User::factory()->create(['email' => 'ana@itssmt.edu.mx']);
+        $usuario = Usuario::factory()->create(['Correo_Usuario' => 'ana@itssmt.edu.mx']);
 
         $this->post(route('login.store'), [
             'correo' => 'ANA@itssmt.edu.mx',
@@ -44,7 +44,7 @@ class SesionTest extends TestCase
 
     public function test_rechaza_credenciales_incorrectas(): void
     {
-        User::factory()->create(['email' => 'ana@itssmt.edu.mx']);
+        Usuario::factory()->create(['Correo_Usuario' => 'ana@itssmt.edu.mx']);
 
         $this->post(route('login.store'), ['correo' => 'ana@itssmt.edu.mx', 'contrasena' => 'incorrecta'])
             ->assertSessionHasErrors(['correo' => 'El correo o la contraseña no son correctos.']);
@@ -55,9 +55,19 @@ class SesionTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_un_usuario_inactivo_no_puede_entrar(): void
+    {
+        Usuario::factory()->inactivo()->create(['Correo_Usuario' => 'ana@itssmt.edu.mx']);
+
+        $this->post(route('login.store'), ['correo' => 'ana@itssmt.edu.mx', 'contrasena' => 'password'])
+            ->assertSessionHasErrors('correo');
+
+        $this->assertGuest();
+    }
+
     public function test_bloquea_tras_demasiados_intentos(): void
     {
-        User::factory()->create(['email' => 'ana@itssmt.edu.mx']);
+        Usuario::factory()->create(['Correo_Usuario' => 'ana@itssmt.edu.mx']);
 
         foreach (range(1, 5) as $intento) {
             $this->post(route('login.store'), ['correo' => 'ana@itssmt.edu.mx', 'contrasena' => 'incorrecta']);
@@ -71,7 +81,7 @@ class SesionTest extends TestCase
 
     public function test_el_menu_muestra_sus_opciones_y_las_pendientes_no_son_enlaces(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(Usuario::factory()->create());
 
         $this->get(route('resguardos.index'))
             ->assertOk()
@@ -84,14 +94,14 @@ class SesionTest extends TestCase
 
     public function test_un_usuario_con_sesion_no_ve_el_formulario_de_acceso(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(Usuario::factory()->create());
 
         $this->get(route('login'))->assertRedirect(route('movimientos.index'));
     }
 
     public function test_cerrar_sesion(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(Usuario::factory()->create());
 
         $this->post(route('cerrar-sesion'))->assertRedirect(route('sesion.cerrada'));
 

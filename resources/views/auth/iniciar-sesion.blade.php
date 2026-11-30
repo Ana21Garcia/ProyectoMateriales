@@ -35,12 +35,6 @@
             @enderror
         </div>
 
-        <label for="recordarme" class="flex items-center gap-2 text-sm">
-            <input id="recordarme" name="recordarme" type="checkbox" value="1" @checked(old('recordarme'))
-                   class="size-4 rounded border-slate-300 accent-institucional">
-            Mantener la sesión iniciada
-        </label>
-
         <button type="submit" class="btn btn-primary w-full py-2.5">Iniciar sesión</button>
     </form>
 @endsection

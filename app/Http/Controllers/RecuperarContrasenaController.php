@@ -3,26 +3,35 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\RestablecerContrasenaRequest;
-use App\Models\User;
+use App\Models\Usuario;
+use App\Notifications\CodigoRecuperacion;
+use App\Repositories\CodigoRecuperacionRepository;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Symfony\Component\Mime\Exception\ExceptionInterface as MimeExceptionInterface;
 
+/**
+ * Recuperación de contraseña con un código de 6 dígitos enviado por correo.
+ */
 class RecuperarContrasenaController extends Controller
 {
+    private const SESION_CORREO = 'recuperacion.correo';
+
+    public function __construct(private CodigoRecuperacionRepository $codigos) {}
+
     public function solicitar(): View
     {
         return view('auth.olvide-contrasena');
     }
 
     /**
-     * Envía el enlace de recuperación. La respuesta es la misma exista o no el
-     * correo, para no revelar qué cuentas están registradas.
+     * Envía el código. La respuesta es la misma exista o no el correo, para
+     * no revelar qué cuentas están registradas.
      */
-    public function enviarEnlace(Request $request): RedirectResponse
+    public function enviarCodigo(Request $request): RedirectResponse
     {
         $request->validate([
             'correo' => ['required', 'string', 'email'],
@@ -31,50 +40,79 @@ class RecuperarContrasenaController extends Controller
             'correo.email' => 'Escribe un correo electrónico válido.',
         ]);
 
-        $estado = Password::sendResetLink(['email' => $request->string('correo')->lower()->toString()]);
+        $correo = $request->string('correo')->lower()->toString();
 
-        if ($estado === Password::RESET_THROTTLED) {
+        if ($this->codigos->enviadoRecientemente($correo)) {
             return back()->withInput()->withErrors([
-                'correo' => 'Ya enviamos un enlace hace poco. Espera un minuto antes de pedir otro.',
+                'correo' => 'Ya enviamos un código hace poco. Espera un minuto antes de pedir otro.',
             ]);
         }
 
-        return back()->with('status', 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada.');
+        $usuario = Usuario::query()
+            ->where('Correo_Usuario', $correo)
+            ->where('Estatus', Usuario::ACTIVO)
+            ->first();
+
+        if ($usuario) {
+            try {
+                $usuario->notify(new CodigoRecuperacion($this->codigos->generar($correo)));
+            } catch (TransportExceptionInterface|MimeExceptionInterface $error) {
+                report($error);
+                $this->codigos->eliminar($correo);
+
+                return back()->withInput()->withErrors([
+                    'correo' => 'No pudimos enviar el correo en este momento. Intenta de nuevo en unos minutos o avisa al administrador.',
+                ]);
+            }
+        }
+
+        $request->session()->put(self::SESION_CORREO, $correo);
+
+        return redirect()
+            ->route('password.reset')
+            ->with('status', 'Si el correo está registrado, te enviamos un código de 6 números. Revisa tu bandeja de entrada (y la carpeta de spam).');
     }
 
-    public function mostrarRestablecer(Request $request, string $token): View
+    public function mostrarRestablecer(Request $request): View
     {
         return view('auth.restablecer-contrasena', [
-            'token' => $token,
-            'correo' => $request->query('correo', ''),
+            'correo' => $request->session()->get(self::SESION_CORREO, ''),
         ]);
     }
 
     public function restablecer(RestablecerContrasenaRequest $request): RedirectResponse
     {
-        $estado = Password::reset(
-            [
-                'email' => $request->string('correo')->lower()->toString(),
-                'password' => $request->validated('contrasena'),
-                'password_confirmation' => $request->input('contrasena_confirmation'),
-                'token' => $request->validated('token'),
-            ],
-            function (User $usuario, string $contrasena) {
-                $usuario->forceFill([
-                    'password' => $contrasena,
-                    'remember_token' => Str::random(60),
-                ])->save();
+        $correo = $request->string('correo')->lower()->toString();
 
-                event(new PasswordReset($usuario));
-            },
-        );
-
-        if ($estado !== Password::PASSWORD_RESET) {
-            return back()->withInput($request->only('correo'))->withErrors([
-                'correo' => 'El enlace no es válido o ya expiró. Solicita uno nuevo.',
-            ]);
+        if ($this->codigos->intentosAgotados($correo)) {
+            return $this->errorDeCodigo('Hiciste demasiados intentos con este código. Solicita uno nuevo.');
         }
 
-        return redirect()->route('login')->with('status', 'Tu contraseña se restableció. Ya puedes iniciar sesión.');
+        $usuario = Usuario::query()
+            ->where('Correo_Usuario', $correo)
+            ->where('Estatus', Usuario::ACTIVO)
+            ->first();
+
+        if (! $usuario || ! $this->codigos->esValido($correo, $request->validated('codigo'))) {
+            $restantes = $this->codigos->registrarIntentoFallido($correo);
+
+            return $this->errorDeCodigo($restantes > 0
+                ? "El código no es correcto o ya venció. Te quedan {$restantes} intento(s)."
+                : 'Hiciste demasiados intentos con este código. Solicita uno nuevo.');
+        }
+
+        $usuario->forceFill(['Contra_Usuario' => $request->validated('contrasena')])->save();
+        $this->codigos->eliminar($correo);
+        $this->codigos->limpiarIntentos($correo);
+        $request->session()->forget(self::SESION_CORREO);
+
+        event(new PasswordReset($usuario));
+
+        return redirect()->route('login')->with('status', 'Tu contraseña se cambió correctamente. Ya puedes iniciar sesión.');
+    }
+
+    private function errorDeCodigo(string $mensaje): RedirectResponse
+    {
+        return back()->withInput(request()->only('correo'))->withErrors(['codigo' => $mensaje]);
     }
 }

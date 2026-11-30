@@ -7,10 +7,14 @@
 
 @section('actions')
     <a href="{{ route('movimientos.index') }}" class="btn btn-secondary">← Volver</a>
+    <a href="{{ route('movimientos.reporte', $movimiento->id_mov) }}" class="btn btn-secondary">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 12v6"/><path d="m9 15 3 3 3-3"/></svg>
+        Descargar reporte
+    </a>
     @unless ($movimiento->estado_mov->esFinal())
         <a href="{{ route('movimientos.edit', $movimiento->id_mov) }}" class="btn btn-secondary">Editar</a>
         <form method="POST" action="{{ route('movimientos.destroy', $movimiento->id_mov) }}"
-              onsubmit="return confirm('¿Eliminar este movimiento?')">
+              data-confirmar="eliminar" data-confirmar-titulo="¿Estás seguro de eliminar este movimiento?">
             @csrf
             @method('DELETE')
             <button type="submit" class="btn btn-danger">Eliminar</button>
@@ -37,13 +41,21 @@
                         <p class="text-sm text-slate-500">{{ $movimiento->area_origen?->edificio?->nombre_edificio }}</p>
                     </div>
                     <div class="text-center text-3xl font-bold text-dorado">→</div>
-                    <div class="rounded-lg border-2 border-institucional bg-institucional/5 p-4">
-                        <p class="text-xs font-bold tracking-wide text-institucional uppercase">Destino</p>
-                        <p class="mt-1 text-lg font-bold">{{ $movimiento->area_destino?->nombre_area }}</p>
-                        <p class="text-sm text-slate-500">
-                            {{ $movimiento->area_destino?->edificio?->nombre_edificio }} · Planta {{ $movimiento->area_destino?->edificio?->planta }}
-                        </p>
-                    </div>
+                    @if ($movimiento->area_destino)
+                        <div class="rounded-lg border-2 border-institucional bg-institucional/5 p-4">
+                            <p class="text-xs font-bold tracking-wide text-institucional uppercase">Destino</p>
+                            <p class="mt-1 text-lg font-bold">{{ $movimiento->area_destino->nombre_area }}</p>
+                            <p class="text-sm text-slate-500">
+                                {{ $movimiento->area_destino->edificio?->nombre_edificio }} · Planta {{ $movimiento->area_destino->edificio?->planta }}
+                            </p>
+                        </div>
+                    @else
+                        <div class="rounded-lg border-2 border-vino bg-vino/5 p-4">
+                            <p class="text-xs font-bold tracking-wide text-vino uppercase">Destino</p>
+                            <p class="mt-1 text-lg font-bold text-vino">Baja del inventario</p>
+                            <p class="text-sm text-slate-500">El mueble se retira; no pasa a otra área.</p>
+                        </div>
+                    @endif
                 </div>
 
                 <dl class="mt-6 grid gap-4 text-sm sm:grid-cols-3">
@@ -100,7 +112,8 @@
                         </button>
                         <button type="submit" name="estado_mov" value="{{ EstadoMovimiento::Baja->value }}"
                                 class="btn bg-vino text-white hover:bg-oscuro focus-visible:ring-vino"
-                                onclick="return confirm('El mueble quedará dado de baja. ¿Continuar?')">
+                                data-confirmar="aviso" data-confirmar-titulo="¿Dar de baja el mueble?"
+                                data-confirmar-texto="El mueble quedará fuera de servicio y el movimiento se cerrará.">
                             Dar de baja
                         </button>
                     </div>
@@ -119,20 +132,20 @@
                 <h2 class="text-sm font-bold tracking-wide text-white uppercase">Mueble</h2>
             </div>
             <div class="border-b border-slate-100 px-5 py-4">
-                <p class="text-lg font-bold">{{ $mueble->nombre_mueble }}</p>
-                <p class="text-xs font-semibold text-dorado">{{ $mueble->codigo_mueble }}</p>
-                <p class="mt-1 text-sm text-slate-600">{{ $mueble->descripcion_mueble }}</p>
+                <p class="text-lg font-bold">{{ $mueble?->nombre_mueble }}</p>
+                <p class="text-xs font-semibold text-dorado">{{ $mueble?->codigo_mueble }}</p>
+                <p class="mt-1 text-sm text-slate-600">{{ $mueble?->descripcion_mueble }}</p>
             </div>
             <dl class="divide-y divide-slate-100 text-sm">
                 @foreach ([
-                    'Categoría' => $mueble->categoria,
-                    'Marca' => $mueble->marca_mueble,
-                    'Modelo' => $mueble->modelo_mueble,
-                    'Estado' => $mueble->estado_mueble,
-                    'Área actual' => $mueble->area?->nombre_area,
-                    'Ubicación' => $mueble->descri_ubicacion,
-                    'Responsable' => $mueble->usuario?->nombre_completo,
-                    'Fecha de registro' => Carbon::parse($mueble->fechreg_mueble)->format('d/m/Y'),
+                    'Categoría' => $mueble?->categoria,
+                    'Marca' => $mueble?->marca_mueble,
+                    'Modelo' => $mueble?->modelo_mueble,
+                    'Estado' => $mueble?->estado_mueble,
+                    'Área actual' => $mueble?->area?->nombre_area,
+                    'Ubicación' => $mueble?->descri_ubicacion,
+                    'Responsable' => $mueble?->usuario?->nombre_completo,
+                    'Fecha de registro' => $mueble?->fechreg_mueble ? Carbon::parse($mueble->fechreg_mueble)->format('d/m/Y') : null,
                 ] as $etiqueta => $valor)
                     <div class="flex justify-between gap-4 px-5 py-2.5">
                         <dt class="text-slate-500">{{ $etiqueta }}</dt>
