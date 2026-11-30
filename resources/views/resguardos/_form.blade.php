@@ -67,6 +67,30 @@
         </div>
     </div>
 
+    <div>
+        <label for="foto_resguardo" class="form-label">Foto del mueble <span class="font-normal text-slate-500">(opcional)</span></label>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+            <div class="flex aspect-4/3 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-slate-300 bg-slate-50 sm:w-48">
+                <img id="foto-vista-previa" src="{{ $resguardo?->foto_url }}" alt="Vista previa de la foto del mueble"
+                     @class(['size-full object-cover', 'hidden' => ! $resguardo?->foto_url])>
+                <span id="foto-sin-imagen" @class(['px-3 text-center text-xs text-slate-400', 'hidden' => $resguardo?->foto_url])>Sin foto</span>
+            </div>
+            <div class="flex-1 space-y-2">
+                <input type="file" id="foto_resguardo" name="foto_resguardo" accept="image/jpeg,image/png,image/webp"
+                       class="block w-full text-sm text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-institucional file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white file:transition file:duration-150 hover:file:bg-oscuro motion-reduce:file:transition-none"
+                       @error('foto_resguardo') aria-invalid="true" aria-describedby="foto-error" @enderror>
+                <p class="text-xs text-slate-500">JPG, PNG o WEBP de hasta 4 MB.{{ $resguardo?->foto_url ? ' Si eliges otra, reemplaza a la actual.' : '' }}</p>
+                @if ($resguardo?->foto_url)
+                    <label class="flex items-center gap-2 text-sm text-guinda">
+                        <input type="checkbox" id="quitar_foto" name="quitar_foto" value="1" class="accent-guinda" @checked(old('quitar_foto'))>
+                        Quitar la foto actual
+                    </label>
+                @endif
+                @error('foto_resguardo') <p id="foto-error" class="form-error" role="alert">{{ $message }}</p> @enderror
+            </div>
+        </div>
+    </div>
+
     <fieldset>
         <legend class="form-label">Estado</legend>
         <div class="flex flex-wrap gap-3">
@@ -94,5 +118,31 @@
             const area = evento.target.selectedOptions[0]?.dataset.area;
             if (area) document.getElementById('id_ubi').value = area;
         });
+
+        // Muestra la foto elegida antes de guardar.
+        (() => {
+            const entrada = document.getElementById('foto_resguardo');
+            const vista = document.getElementById('foto-vista-previa');
+            const vacio = document.getElementById('foto-sin-imagen');
+            const quitar = document.getElementById('quitar_foto');
+            const original = vista.getAttribute('src');
+
+            const mostrar = (url) => {
+                vista.classList.toggle('hidden', !url);
+                vacio.classList.toggle('hidden', !!url);
+                if (url) vista.src = url;
+            };
+
+            entrada.addEventListener('change', () => {
+                const archivo = entrada.files[0];
+                if (quitar) quitar.checked = false;
+                mostrar(archivo ? URL.createObjectURL(archivo) : original);
+            });
+
+            quitar?.addEventListener('change', () => {
+                if (quitar.checked) entrada.value = '';
+                mostrar(quitar.checked ? null : original);
+            });
+        })();
     </script>
 @endpush

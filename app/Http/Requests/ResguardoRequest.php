@@ -30,6 +30,21 @@ class ResguardoRequest extends FormRequest
             'id_ubi' => ['required', 'integer', Rule::in($catalogo->areas()->keys())],
             'fech_resguardo' => ['required', 'date'],
             'estado_resguardo' => ['required', Rule::enum(EstadoResguardo::class)],
+            'foto_resguardo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'quitar_foto' => ['nullable', 'boolean'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'foto_resguardo.image' => 'El archivo debe ser una imagen.',
+            'foto_resguardo.mimes' => 'La foto debe ser JPG, PNG o WEBP.',
+            'foto_resguardo.max' => 'La foto no debe pesar más de 4 MB.',
+            'foto_resguardo.uploaded' => 'No se pudo subir la foto. Intenta con una imagen más ligera.',
         ];
     }
 
@@ -64,6 +79,7 @@ class ResguardoRequest extends FormRequest
             'id_ubi' => 'ubicación',
             'fech_resguardo' => 'fecha del resguardo',
             'estado_resguardo' => 'estado',
+            'foto_resguardo' => 'foto del mueble',
         ];
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Repositories;
 
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Fluent;
@@ -9,16 +11,13 @@ use Illuminate\Support\Fluent;
 /**
  * Perfil del usuario que tiene la sesión abierta.
  *
- * Mientras no exista inicio de sesión real se usa un usuario de ejemplo
- * guardado en sesión (contraseña de prueba: materiales2026). Al conectar la
- * base de datos estos métodos se sustituyen por auth()->user() y el modelo
- * Usuario (columnas contra_usuario y foto_usuario).
+ * El correo y la contraseña vienen de la cuenta autenticada (tabla users).
+ * Los datos personales se toman del catálogo de usuarios por correo y la
+ * foto se guarda en sesión hasta conectar el modelo Usuario (foto_usuario).
  */
 class PerfilRepository
 {
-    public const CONTRASENA_DEMO = 'materiales2026';
-
-    private const KEY = 'demo.perfil';
+    private const KEY = 'perfil.foto';
 
     private const DISCO = 'public';
 
@@ -26,24 +25,30 @@ class PerfilRepository
 
     public function actual(): Fluent
     {
-        $perfil = $this->datos();
-        $usuario = $this->catalogo->usuario($perfil['id_usuario']);
+        $cuenta = $this->cuenta();
+        $usuario = $this->catalogo->usuarioPorCorreo($cuenta->email);
+
+        $nombre = $usuario?->nombre_usuario ?? $cuenta->name;
+        $apellido = $usuario?->apaterno_usuario ?? '';
+        $foto = session(self::KEY);
 
         return new Fluent([
-            ...$usuario->toArray(),
-            'foto_url' => $perfil['foto_usuario'] ? Storage::disk(self::DISCO)->url($perfil['foto_usuario']) : null,
-            'iniciales' => mb_substr($usuario->nombre_usuario, 0, 1).mb_substr($usuario->apaterno_usuario, 0, 1),
+            ...($usuario?->toArray() ?? []),
+            'nombre_completo' => $usuario?->nombre_completo ?? $cuenta->name,
+            'correo_usuario' => $cuenta->email,
+            'foto_url' => $foto ? Storage::disk(self::DISCO)->url($foto) : null,
+            'iniciales' => mb_strtoupper(mb_substr($nombre, 0, 1).mb_substr($apellido, 0, 1)),
         ]);
     }
 
     public function verificarContrasena(string $contrasena): bool
     {
-        return Hash::check($contrasena, $this->datos()['contra_usuario']);
+        return Hash::check($contrasena, $this->cuenta()->password);
     }
 
     public function cambiarContrasena(string $nueva): void
     {
-        $this->guardar(['contra_usuario' => Hash::make($nueva)]);
+        $this->cuenta()->update(['password' => $nueva]);
     }
 
     /**
@@ -52,13 +57,13 @@ class PerfilRepository
     public function cambiarFoto(string $ruta): void
     {
         $this->borrarArchivoFoto();
-        $this->guardar(['foto_usuario' => $ruta]);
+        session()->put(self::KEY, $ruta);
     }
 
     public function quitarFoto(): void
     {
         $this->borrarArchivoFoto();
-        $this->guardar(['foto_usuario' => null]);
+        session()->forget(self::KEY);
     }
 
     public function disco(): string
@@ -68,34 +73,18 @@ class PerfilRepository
 
     private function borrarArchivoFoto(): void
     {
-        $actual = $this->datos()['foto_usuario'];
+        $actual = session(self::KEY);
 
         if ($actual) {
             Storage::disk(self::DISCO)->delete($actual);
         }
     }
 
-    /**
-     * @return array{id_usuario: int, contra_usuario: string, foto_usuario: ?string}
-     */
-    private function datos(): array
+    private function cuenta(): User
     {
-        if (! session()->has(self::KEY)) {
-            session()->put(self::KEY, [
-                'id_usuario' => 1,
-                'contra_usuario' => Hash::make(self::CONTRASENA_DEMO),
-                'foto_usuario' => null,
-            ]);
-        }
+        /** @var User $cuenta */
+        $cuenta = Auth::user();
 
-        return session(self::KEY);
-    }
-
-    /**
-     * @param  array<string, mixed>  $cambios
-     */
-    private function guardar(array $cambios): void
-    {
-        session()->put(self::KEY, [...$this->datos(), ...$cambios]);
+        return $cuenta;
     }
 }

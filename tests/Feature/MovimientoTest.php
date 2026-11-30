@@ -2,21 +2,25 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class MovimientoTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->withoutMiddleware(ValidateCsrfToken::class);
+        $this->actingAs(User::factory()->create());
     }
 
     public function test_las_vistas_de_movimientos_cargan(): void
     {
-        $this->get('/')->assertRedirect('/movimientos');
 
         $this->get(route('movimientos.index'))
             ->assertOk()

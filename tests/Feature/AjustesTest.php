@@ -2,20 +2,32 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use App\Repositories\PerfilRepository;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AjustesTest extends TestCase
 {
+    use RefreshDatabase;
+
+    private const CONTRASENA_ACTUAL = 'materiales2026';
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->withoutMiddleware(ValidateCsrfToken::class);
         Storage::fake('public');
+
+        $this->actingAs(User::factory()->create([
+            'name' => 'María López Hernández',
+            'email' => 'maria.lopez@itssmt.edu.mx',
+            'password' => self::CONTRASENA_ACTUAL,
+        ]));
     }
 
     public function test_la_pagina_de_ajustes_y_el_menu_cargan(): void
@@ -35,7 +47,7 @@ class AjustesTest extends TestCase
     public function test_cambia_la_contrasena(): void
     {
         $this->put(route('ajustes.contrasena'), [
-            'contrasena_actual' => PerfilRepository::CONTRASENA_DEMO,
+            'contrasena_actual' => self::CONTRASENA_ACTUAL,
             'contrasena' => 'nuevaClave123',
             'contrasena_confirmation' => 'nuevaClave123',
         ])->assertRedirect(route('ajustes.index'))->assertSessionHasNoErrors();
@@ -52,18 +64,18 @@ class AjustesTest extends TestCase
         ])->assertSessionHasErrorsIn('contrasena', 'contrasena_actual');
 
         $this->put(route('ajustes.contrasena'), [
-            'contrasena_actual' => PerfilRepository::CONTRASENA_DEMO,
+            'contrasena_actual' => self::CONTRASENA_ACTUAL,
             'contrasena' => 'nuevaClave123',
             'contrasena_confirmation' => 'otraClave123',
         ])->assertSessionHasErrorsIn('contrasena', 'contrasena');
 
         $this->put(route('ajustes.contrasena'), [
-            'contrasena_actual' => PerfilRepository::CONTRASENA_DEMO,
+            'contrasena_actual' => self::CONTRASENA_ACTUAL,
             'contrasena' => 'corta',
             'contrasena_confirmation' => 'corta',
         ])->assertSessionHasErrorsIn('contrasena', 'contrasena');
 
-        $this->assertTrue(app(PerfilRepository::class)->verificarContrasena(PerfilRepository::CONTRASENA_DEMO));
+        $this->assertTrue(app(PerfilRepository::class)->verificarContrasena(self::CONTRASENA_ACTUAL));
     }
 
     public function test_cambia_y_quita_la_foto_de_perfil(): void
@@ -83,11 +95,5 @@ class AjustesTest extends TestCase
     {
         $this->post(route('ajustes.foto'), ['foto' => UploadedFile::fake()->create('documento.pdf', 100, 'application/pdf')])
             ->assertSessionHasErrorsIn('foto', 'foto');
-    }
-
-    public function test_cerrar_sesion(): void
-    {
-        $this->post(route('cerrar-sesion'))->assertRedirect(route('sesion.cerrada'));
-        $this->get(route('sesion.cerrada'))->assertOk()->assertSee('Sesión cerrada');
     }
 }

@@ -4,14 +4,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Inventario') · Recursos Materiales</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col bg-fondo font-sans text-oscuro antialiased">
     @php
         $menu = [
+            // 'ruta' => null: la opción se muestra pero aún no lleva a ninguna vista.
+            ['ruta' => null, 'patron' => null, 'texto' => 'Muebles'],
             ['ruta' => 'movimientos.index', 'patron' => 'movimientos.*', 'texto' => 'Movimientos'],
             ['ruta' => 'resguardos.index', 'patron' => 'resguardos.*', 'texto' => 'Resguardos'],
+            ['ruta' => null, 'patron' => null, 'texto' => 'Inventario'],
         ];
     @endphp
 
@@ -60,14 +64,21 @@
                 </a>
             </div>
 
-            <nav class="flex gap-1">
+            <nav class="flex gap-1" aria-label="Menú principal">
                 @foreach ($menu as $item)
+                    @if (! $item['ruta'])
+                        <span class="cursor-default rounded-lg px-4 py-2 text-sm font-semibold text-white/70 select-none" aria-disabled="true">
+                            {{ $item['texto'] }}
+                        </span>
+                        @continue
+                    @endif
                     <a href="{{ route($item['ruta']) }}"
                        @class([
-                           'rounded-lg px-4 py-2 text-sm font-semibold transition',
+                           'rounded-lg px-4 py-2 text-sm font-semibold transition duration-150 ease-in-out focus-visible:ring-2 focus-visible:ring-lima focus-visible:outline-none motion-reduce:transition-none',
                            'bg-white/15 text-white' => request()->routeIs($item['patron']),
                            'text-white/70 hover:bg-white/10 hover:text-white' => ! request()->routeIs($item['patron']),
-                       ])>
+                       ])
+                       @if (request()->routeIs($item['patron'])) aria-current="page" @endif>
                         {{ $item['texto'] }}
                     </a>
                 @endforeach

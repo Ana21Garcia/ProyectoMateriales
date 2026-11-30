@@ -2,16 +2,23 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ResguardoTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->withoutMiddleware(ValidateCsrfToken::class);
+        $this->actingAs(User::factory()->create());
     }
 
     public function test_las_vistas_de_resguardos_cargan(): void
@@ -60,6 +67,57 @@ class ResguardoTest extends TestCase
         $this->put(route('resguardos.update', 1), [
             'id_mueble' => 1, 'id_usuario' => 2, 'id_ubi' => 1, 'fech_resguardo' => '2026-11-26', 'estado_resguardo' => 'activo',
         ])->assertSessionHasNoErrors();
+    }
+
+    public function test_guarda_muestra_reemplaza_y_quita_la_foto_del_mueble(): void
+    {
+        Storage::fake('public');
+        $datos = ['id_mueble' => 4, 'id_usuario' => 3, 'id_ubi' => 5, 'fech_resguardo' => '2026-11-26', 'estado_resguardo' => 'activo'];
+
+        $this->get(route('resguardos.show', 1))->assertOk()->assertSee('Sin foto del mueble');
+
+        $this->post(route('resguardos.store'), [...$datos, 'foto_resguardo' => UploadedFile::fake()->image('proyector.jpg')])
+            ->assertRedirect(route('resguardos.show', 6));
+
+        $primera = Storage::disk('public')->files('fotos-resguardos');
+        $this->assertCount(1, $primera);
+        $this->get(route('resguardos.show', 6))->assertSee($primera[0])->assertSee('Ver en grande');
+        $this->get(route('resguardos.edit', 6))->assertSee($primera[0])->assertSee('Quitar la foto actual');
+
+        // Editar sin elegir foto conserva la actual.
+        $this->put(route('resguardos.update', 6), $datos)->assertSessionHasNoErrors();
+        $this->assertSame($primera, Storage::disk('public')->files('fotos-resguardos'));
+
+        // Una foto nueva reemplaza y borra la anterior.
+        $this->put(route('resguardos.update', 6), [...$datos, 'foto_resguardo' => UploadedFile::fake()->image('nueva.png')]);
+        $segunda = Storage::disk('public')->files('fotos-resguardos');
+        $this->assertCount(1, $segunda);
+        $this->assertNotSame($primera, $segunda);
+
+        $this->put(route('resguardos.update', 6), [...$datos, 'quitar_foto' => '1']);
+        $this->assertCount(0, Storage::disk('public')->files('fotos-resguardos'));
+        $this->get(route('resguardos.show', 6))->assertSee('Sin foto del mueble');
+    }
+
+    public function test_al_eliminar_el_resguardo_se_borra_su_foto(): void
+    {
+        Storage::fake('public');
+
+        $this->post(route('resguardos.store'), [
+            'id_mueble' => 4, 'id_usuario' => 3, 'id_ubi' => 5, 'fech_resguardo' => '2026-11-26', 'estado_resguardo' => 'activo',
+            'foto_resguardo' => UploadedFile::fake()->image('proyector.jpg'),
+        ]);
+
+        $this->delete(route('resguardos.destroy', 6));
+        $this->assertCount(0, Storage::disk('public')->files('fotos-resguardos'));
+    }
+
+    public function test_rechaza_una_foto_que_no_es_imagen(): void
+    {
+        $this->post(route('resguardos.store'), [
+            'id_mueble' => 4, 'id_usuario' => 3, 'id_ubi' => 5, 'fech_resguardo' => '2026-11-26', 'estado_resguardo' => 'activo',
+            'foto_resguardo' => UploadedFile::fake()->create('factura.pdf', 100, 'application/pdf'),
+        ])->assertSessionHasErrors(['foto_resguardo' => 'El archivo debe ser una imagen.']);
     }
 
     public function test_valida_campos_requeridos(): void

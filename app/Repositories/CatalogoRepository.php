@@ -83,6 +83,11 @@ class CatalogoRepository extends SessionRepository
         return $id ? $this->usuarios()->get($id) : null;
     }
 
+    public function usuarioPorCorreo(string $correo): ?Fluent
+    {
+        return $this->usuarios()->first(fn (Fluent $usuario) => strcasecmp($usuario->correo_usuario, $correo) === 0);
+    }
+
     /**
      * @return Collection<int, Fluent>
      */

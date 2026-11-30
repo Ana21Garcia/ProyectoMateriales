@@ -11,15 +11,17 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Cuenta inicial para entrar al sistema. Cambiar la contraseña después del primer acceso.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        User::query()->firstOrCreate(
+            ['email' => 'maria.lopez@itssmt.edu.mx'],
+            [
+                'name' => 'María López Hernández',
+                'password' => 'materiales2026',
+                'email_verified_at' => now(),
+            ],
+        );
     }
 }

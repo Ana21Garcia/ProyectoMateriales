@@ -3,7 +3,9 @@
 namespace App\Repositories;
 
 use App\Enums\EstadoResguardo;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Fluent;
 
 /**
@@ -11,9 +13,15 @@ use Illuminate\Support\Fluent;
  *
  * Columnas según el diagrama: folio_resguardo, fech_resguardo,
  * estado_resguardo, id_mueble, id_usuario e id_ubi (área de ubicación).
+ * Se agrega foto_resguardo (ruta de la foto del mueble al resguardarlo),
+ * que no está en el diagrama.
  */
 class ResguardoRepository extends SessionRepository
 {
+    private const DISCO = 'public';
+
+    private const CARPETA_FOTOS = 'fotos-resguardos';
+
     public function __construct(private CatalogoRepository $catalogo) {}
 
     protected function key(): string
@@ -60,12 +68,37 @@ class ResguardoRepository extends SessionRepository
     /**
      * @param  array<string, mixed>  $data
      */
-    public function create(array $data): Fluent
+    public function create(array $data, ?UploadedFile $foto = null): Fluent
     {
         return $this->hydrate($this->insertRow([
             'folio_resguardo' => $this->siguienteFolio(),
             ...$this->normalizar($data),
+            'foto_resguardo' => $foto?->store(self::CARPETA_FOTOS, self::DISCO),
         ]));
+    }
+
+    /**
+     * Reemplaza la foto del mueble (o la quita si $foto es null) y borra el archivo anterior.
+     */
+    public function cambiarFoto(int $id, ?UploadedFile $foto): void
+    {
+        $this->borrarArchivoFoto($id);
+        $this->updateRow($id, ['foto_resguardo' => $foto?->store(self::CARPETA_FOTOS, self::DISCO)]);
+    }
+
+    public function delete(int $id): void
+    {
+        $this->borrarArchivoFoto($id);
+        parent::delete($id);
+    }
+
+    private function borrarArchivoFoto(int $id): void
+    {
+        $actual = $this->findRow($id)['foto_resguardo'] ?? null;
+
+        if ($actual) {
+            Storage::disk(self::DISCO)->delete($actual);
+        }
     }
 
     /**
@@ -111,6 +144,7 @@ class ResguardoRepository extends SessionRepository
         return new Fluent([
             ...$row,
             'estado_resguardo' => EstadoResguardo::from($row['estado_resguardo']),
+            'foto_url' => isset($row['foto_resguardo']) ? Storage::disk(self::DISCO)->url($row['foto_resguardo']) : null,
             'mueble' => $this->catalogo->mueble($row['id_mueble']),
             'usuario' => $this->catalogo->usuario($row['id_usuario']),
             'ubicacion' => $this->catalogo->area($row['id_ubi']),

@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Auth\Events\Lockout;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class IniciarSesionRequest extends FormRequest
+{
+    /**
+     * Intentos fallidos permitidos antes de bloquear temporalmente el acceso.
+     */
+    private const MAX_INTENTOS = 5;
+
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'correo' => ['required', 'string', 'email'],
+            'contrasena' => ['required', 'string'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'correo.required' => 'Escribe tu correo electrónico.',
+            'correo.email' => 'Escribe un correo electrónico válido.',
+            'contrasena.required' => 'Escribe tu contraseña.',
+        ];
+    }
+
+    /**
+     * Valida las credenciales y abre la sesión, con límite de intentos por correo e IP.
+     *
+     * @throws ValidationException
+     */
+    public function autenticar(): void
+    {
+        $this->asegurarQueNoEsteBloqueado();
+
+        $credenciales = [
+            'email' => $this->string('correo')->lower()->toString(),
+            'password' => $this->string('contrasena')->toString(),
+        ];
+
+        if (! Auth::attempt($credenciales, $this->boolean('recordarme'))) {
+            RateLimiter::hit($this->claveDeIntentos());
+
+            throw ValidationException::withMessages([
+                'correo' => 'El correo o la contraseña no son correctos.',
+            ]);
+        }
+
+        RateLimiter::clear($this->claveDeIntentos());
+    }
+
+    /**
+     * @throws ValidationException
+     */
+    private function asegurarQueNoEsteBloqueado(): void
+    {
+        if (! RateLimiter::tooManyAttempts($this->claveDeIntentos(), self::MAX_INTENTOS)) {
+            return;
+        }
+
+        event(new Lockout($this));
+
+        $segundos = RateLimiter::availableIn($this->claveDeIntentos());
+
+        throw ValidationException::withMessages([
+            'correo' => 'Demasiados intentos. Vuelve a intentarlo en '.ceil($segundos / 60).' minuto(s).',
+        ]);
+    }
+
+    private function claveDeIntentos(): string
+    {
+        return Str::transliterate(Str::lower($this->string('correo')).'|'.$this->ip());
+    }
+}

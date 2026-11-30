@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sesión cerrada · Recursos Materiales</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @fonts
     @vite(['resources/css/app.css'])
 </head>
@@ -15,7 +16,7 @@
             <span class="mx-auto flex size-14 items-center justify-center rounded-xl bg-lima text-lg font-bold text-oscuro">RM</span>
             <h1 class="mt-5 text-2xl font-bold">Sesión cerrada</h1>
             <p class="mt-2 text-sm text-slate-500">Cerraste tu sesión correctamente.</p>
-            <a href="{{ route('movimientos.index') }}" class="btn btn-primary mt-6 w-full">Volver a entrar</a>
+            <a href="{{ route('login') }}" class="btn btn-primary mt-6 w-full">Volver a entrar</a>
         </div>
     </main>
 

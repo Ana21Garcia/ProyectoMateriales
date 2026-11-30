@@ -37,7 +37,7 @@ class ResguardoController extends Controller
 
     public function store(ResguardoRequest $request): RedirectResponse
     {
-        $resguardo = $this->resguardos->create($request->validated());
+        $resguardo = $this->resguardos->create($request->validated(), $request->file('foto_resguardo'));
 
         return redirect()
             ->route('resguardos.show', $resguardo->id_resguardo)
@@ -63,6 +63,10 @@ class ResguardoController extends Controller
     {
         $this->resguardos->findOrFail($resguardo);
         $this->resguardos->update($resguardo, $request->validated());
+
+        if ($request->hasFile('foto_resguardo') || $request->boolean('quitar_foto')) {
+            $this->resguardos->cambiarFoto($resguardo, $request->file('foto_resguardo'));
+        }
 
         return redirect()
             ->route('resguardos.show', $resguardo)

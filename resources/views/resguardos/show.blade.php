@@ -58,6 +58,25 @@
             <div class="bg-institucional px-5 py-3">
                 <h2 class="text-sm font-bold tracking-wide text-white uppercase">Mueble resguardado</h2>
             </div>
+            @if ($resguardo->foto_url)
+                <button type="button" id="abrir-foto"
+                        class="group relative block aspect-4/3 w-full overflow-hidden bg-slate-100 focus-visible:ring-2 focus-visible:ring-institucional focus-visible:outline-none focus-visible:ring-inset"
+                        aria-label="Ver foto de {{ $mueble?->nombre_mueble }} en tamaño completo">
+                    <img src="{{ $resguardo->foto_url }}" alt="Foto de {{ $mueble?->nombre_mueble }}"
+                         class="size-full object-cover transition duration-300 ease-in-out group-hover:scale-105 motion-reduce:transition-none">
+                    <span class="absolute right-2 bottom-2 rounded-md bg-oscuro/80 px-2 py-1 text-xs font-semibold text-white opacity-0 transition duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none">
+                        Ver en grande
+                    </span>
+                </button>
+            @else
+                <div class="flex aspect-4/3 w-full flex-col items-center justify-center gap-2 bg-slate-50 text-slate-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="size-10" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>
+                    </svg>
+                    <p class="text-sm">Sin foto del mueble</p>
+                    <a href="{{ route('resguardos.edit', $resguardo->id_resguardo) }}" class="text-sm font-semibold text-institucional hover:underline">Agregar foto</a>
+                </div>
+            @endif
             <div class="border-b border-slate-100 px-5 py-4">
                 <p class="text-lg font-bold">{{ $mueble?->nombre_mueble }}</p>
                 <p class="text-xs font-semibold text-dorado">{{ $mueble?->codigo_mueble }}</p>
@@ -79,4 +98,30 @@
             </dl>
         </aside>
     </div>
+
+    @if ($resguardo->foto_url)
+        <dialog id="foto-completa" class="m-auto max-h-[90vh] max-w-[90vw] overflow-hidden rounded-xl bg-transparent p-0 backdrop:bg-oscuro/80">
+            <figure class="relative">
+                <img src="{{ $resguardo->foto_url }}" alt="Foto de {{ $mueble?->nombre_mueble }}" class="max-h-[85vh] max-w-[90vw] rounded-xl object-contain">
+                <figcaption class="mt-2 text-center text-sm font-semibold text-white">{{ $mueble?->nombre_mueble }} · {{ $mueble?->codigo_mueble }}</figcaption>
+                <form method="dialog">
+                    <button type="submit" class="absolute top-2 right-2 flex size-9 items-center justify-center rounded-full bg-oscuro/80 text-white transition duration-150 hover:bg-oscuro focus-visible:ring-2 focus-visible:ring-lima focus-visible:outline-none motion-reduce:transition-none" aria-label="Cerrar foto">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-5" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                </form>
+            </figure>
+        </dialog>
+    @endif
 @endsection
+
+@push('scripts')
+    <script>
+        // Abre la foto en grande; se cierra con el botón, con Escape o al hacer clic fuera.
+        (() => {
+            const dialogo = document.getElementById('foto-completa');
+            if (!dialogo) return;
+            document.getElementById('abrir-foto').addEventListener('click', () => dialogo.showModal());
+            dialogo.addEventListener('click', (e) => { if (e.target === dialogo) dialogo.close(); });
+        })();
+    </script>
+@endpush

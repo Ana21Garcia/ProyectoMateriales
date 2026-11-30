@@ -6,6 +6,7 @@ use App\Http\Requests\CambiarContrasenaRequest;
 use App\Repositories\PerfilRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class AjustesController extends Controller
@@ -48,11 +49,10 @@ class AjustesController extends Controller
         return redirect()->route('ajustes.index')->with('status', 'Contraseña actualizada correctamente.');
     }
 
-    /**
-     * Al conectar el inicio de sesión real, agregar Auth::logout() antes de invalidar.
-     */
     public function cerrarSesion(Request $request): RedirectResponse
     {
+        Auth::logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

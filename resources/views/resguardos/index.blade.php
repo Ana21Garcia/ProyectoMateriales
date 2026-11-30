@@ -2,7 +2,7 @@
 @use('App\Enums\EstadoResguardo')
 @use('Illuminate\Support\Carbon')
 
-@section('eyebrow', 'Control de bienes')
+
 @section('title', 'Resguardos')
 
 @section('actions')

@@ -4,7 +4,7 @@
 @section('title', "Editar resguardo {$resguardo->folio_resguardo}")
 
 @section('content')
-    <form method="POST" action="{{ route('resguardos.update', $resguardo->id_resguardo) }}" class="max-w-3xl">
+    <form method="POST" action="{{ route('resguardos.update', $resguardo->id_resguardo) }}" class="max-w-3xl" enctype="multipart/form-data">
         @csrf
         @method('PUT')
         @include('resguardos._form')
