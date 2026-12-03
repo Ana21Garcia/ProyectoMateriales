@@ -6,7 +6,7 @@
     $movimiento ??= null;
     $muebleSeleccionado = old('id_mueble', $movimiento?->id_mueble);
     $destinoSeleccionado = old('id_area_destino', $movimiento?->id_area_destino);
-
+        
     $datosMuebles = $muebles->map(fn ($mueble) => [
         'nombre' => $mueble->nombre_mueble,
         'codigo' => $mueble->codigo_mueble,

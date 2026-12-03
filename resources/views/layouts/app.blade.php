@@ -12,6 +12,8 @@
         $menu = [
             ['ruta' => 'movimientos.index', 'patron' => 'movimientos.*', 'texto' => 'Movimientos'],
             ['ruta' => 'resguardos.index', 'patron' => 'resguardos.*', 'texto' => 'Resguardos'],
+            ['ruta' => 'ingresos.index', 'patron' => 'ingresos.*', 'texto' => 'Ingresos'],
+            ['ruta' => 'personas.index', 'patron' => 'personas.*', 'texto' => 'Personas'],
         ];
     @endphp
 
@@ -28,7 +30,6 @@
                             <circle cx="12" cy="12" r="3"/>
                         </svg>
                     </summary>
-
                     <div class="absolute top-full left-0 z-20 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white text-oscuro shadow-lg">
                         <div class="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
                             <x-avatar :perfil="$perfilActual" class="size-10 text-sm" />
@@ -60,17 +61,57 @@
                 </a>
             </div>
 
-            <nav class="flex gap-1">
+            {{-- Navegación Principal --}}
+            <nav class="flex flex-wrap items-center gap-1">
                 @foreach ($menu as $item)
-                    <a href="{{ route($item['ruta']) }}"
-                       @class([
-                           'rounded-lg px-4 py-2 text-sm font-semibold transition',
-                           'bg-white/15 text-white' => request()->routeIs($item['patron']),
-                           'text-white/70 hover:bg-white/10 hover:text-white' => ! request()->routeIs($item['patron']),
-                       ])>
-                        {{ $item['texto'] }}
-                    </a>
+                    {{-- Validamos que la ruta exista antes de dibujarla --}}
+                    @if(Route::has($item['ruta']))
+                        <a href="{{ route($item['ruta']) }}"
+                           @class([
+                               'rounded-lg px-4 py-2 text-sm font-semibold transition',
+                               'bg-white/15 text-white' => request()->routeIs($item['patron']),
+                               'text-white/70 hover:bg-white/10 hover:text-white' => ! request()->routeIs($item['patron']),
+                           ])>
+                            {{ $item['texto'] }}
+                        </a>
+                    @endif
                 @endforeach
+
+                {{-- Menú desplegable de Inventario Protegido --}}
+                @if (Route::has('inventario.muebles'))
+                    <details class="group relative">
+                        <summary @class([
+                            'flex cursor-pointer list-none items-center gap-1 rounded-lg px-4 py-2 text-sm font-semibold transition [&::-webkit-details-marker]:hidden',
+                            'bg-white/15 text-white' => request()->routeIs('inventario.*'),
+                            'text-white/70 hover:bg-white/10 hover:text-white' => ! request()->routeIs('inventario.*'),
+                        ])>
+                            Inventario
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4 transition-transform duration-300 group-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </summary>
+                        <div class="absolute top-full right-0 z-20 mt-2 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                            
+                            <a href="{{ route('inventario.muebles') }}" @class([
+                                'block px-4 py-2.5 text-sm font-medium transition',
+                                'bg-slate-50 text-institucional font-bold' => request()->routeIs('inventario.muebles'),
+                                'text-oscuro hover:bg-slate-50' => ! request()->routeIs('inventario.muebles'),
+                            ])>Productos (Muebles)</a>
+                            
+                            @if (Route::has('inventario.personas'))
+                                <a href="{{ route('inventario.personas') }}" @class([
+                                    'block px-4 py-2.5 text-sm font-medium transition',
+                                    'bg-slate-50 text-institucional font-bold' => request()->routeIs('inventario.personas'),
+                                    'text-oscuro hover:bg-slate-50' => ! request()->routeIs('inventario.personas'),
+                                ])>Directorio de Personas</a>
+                            @else
+                                <a href="{{ route('personas.index') }}" @class([
+                                    'block px-4 py-2.5 text-sm font-medium transition',
+                                    'bg-slate-50 text-institucional font-bold' => request()->routeIs('personas.*'),
+                                    'text-oscuro hover:bg-slate-50' => ! request()->routeIs('personas.*'),
+                                ])>Directorio de Personas</a>
+                            @endif
+                        </div>
+                    </details>
+                @endif
             </nav>
         </div>
         <div class="h-1 bg-lima"></div>
@@ -111,11 +152,18 @@
     </footer>
 
     <script>
-        // Cierra el menú de ajustes al hacer clic fuera de él o al presionar Escape.
         (() => {
-            const menu = document.getElementById('menu-ajustes');
-            document.addEventListener('click', (e) => { if (!menu.contains(e.target)) menu.open = false; });
-            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.open = false; });
+            const menus = document.querySelectorAll('details');
+            document.addEventListener('click', (e) => { 
+                menus.forEach(menu => {
+                    if (!menu.contains(e.target)) menu.open = false; 
+                });
+            });
+            document.addEventListener('keydown', (e) => { 
+                if (e.key === 'Escape') {
+                    menus.forEach(menu => menu.open = false);
+                }
+            });
         })();
     </script>
     @stack('scripts')
