@@ -6,7 +6,7 @@ use App\Enums\Estatus;
 use App\Models\Area;
 use App\Models\Movimiento;
 use App\Models\Resguardo;
-use Illuminate\Support\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Fluent;
 
 /**
@@ -18,9 +18,11 @@ class AreaRepository
     public function __construct(private CatalogoRepository $catalogo) {}
 
     /**
-     * @return Collection<int, Fluent>
+     * Áreas de la página actual con su número de muebles.
+     *
+     * @return LengthAwarePaginator<int, Fluent>
      */
-    public function all(?Estatus $estatus = null, ?string $buscar = null): Collection
+    public function all(?Estatus $estatus = null, ?string $buscar = null): LengthAwarePaginator
     {
         return Area::query()
             ->with('edificio')
@@ -36,8 +38,9 @@ class AreaRepository
                 });
             })
             ->orderBy('Nombre_Area')
-            ->get()
-            ->map(fn (Area $area) => $this->hydrate($area));
+            ->paginate(config('app.por_pagina'))
+            ->withQueryString()
+            ->through(fn (Area $area) => $this->hydrate($area));
     }
 
     public function findOrFail(int $id): Fluent

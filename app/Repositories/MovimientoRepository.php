@@ -6,6 +6,8 @@ use App\Enums\EstadoMovimiento;
 use App\Enums\TipoMovimiento;
 use App\Models\Movimiento;
 use App\Models\Mueble;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Fluent;
@@ -24,32 +26,40 @@ class MovimientoRepository
     public function __construct(private CatalogoRepository $catalogo) {}
 
     /**
-     * @return Collection<int, Fluent>
+     * Movimientos de la página actual; la búsqueda y los filtros se resuelven en la base.
+     *
+     * @return LengthAwarePaginator<int, Fluent>
      */
-    public function all(?EstadoMovimiento $estado = null, ?string $buscar = null, ?TipoMovimiento $tipo = null): Collection
+    public function all(?EstadoMovimiento $estado = null, ?string $buscar = null, ?TipoMovimiento $tipo = null): LengthAwarePaginator
     {
-        return Movimiento::query()
+        $consulta = Movimiento::query()
             ->with(self::RELACIONES)
             ->when($estado, fn ($consulta) => $consulta->where('Estado_mov', $estado->value))
-            ->when($tipo, fn ($consulta) => $consulta->where('Tipo_mov', $tipo->value))
+            ->when($tipo, fn ($consulta) => $consulta->where('Tipo_mov', $tipo->value));
+
+        CatalogoRepository::buscarPorPalabras($consulta, $buscar, function (Builder $condicion, string $patron) {
+            $tiposQueCoinciden = collect(TipoMovimiento::cases())
+                ->filter(fn (TipoMovimiento $caso) => str_contains(mb_strtolower($caso->label()), mb_strtolower(trim($patron, '%'))))
+                ->map->value
+                ->all();
+
+            $condicion->where('Observaciones_mov', 'like', $patron)
+                ->orWhereIn('Tipo_mov', $tiposQueCoinciden)
+                ->orWhereHas('mueble', fn (Builder $mueble) => $mueble
+                    ->where('Nombre_Mueble', 'like', $patron)
+                    ->orWhere('Codigo_Mueble', 'like', $patron)
+                    ->orWhere('Categoria', 'like', $patron)
+                    ->orWhere('Marca_Mueble', 'like', $patron))
+                ->orWhereHas('areaOrigen', fn (Builder $area) => $area->where('Nombre_Area', 'like', $patron))
+                ->orWhereHas('areaDestino', fn (Builder $area) => $area->where('Nombre_Area', 'like', $patron));
+        });
+
+        return $consulta
             ->orderByDesc('Fech_mov')
             ->orderByDesc('Id_mov')
-            ->get()
-            ->map(fn (Movimiento $movimiento) => $this->hydrate($movimiento))
-            ->when($buscar, fn (Collection $items) => $items->filter(fn (Fluent $mov) => str_contains(
-                mb_strtolower(implode(' ', [
-                    $mov->mueble?->nombre_mueble,
-                    $mov->mueble?->codigo_mueble,
-                    $mov->mueble?->categoria,
-                    $mov->mueble?->marca_mueble,
-                    $mov->tipo_mov->label(),
-                    $mov->area_origen?->nombre_area,
-                    $mov->area_destino?->nombre_area,
-                    $mov->observaciones_mov,
-                ])),
-                mb_strtolower($buscar),
-            )))
-            ->values();
+            ->paginate(config('app.por_pagina'))
+            ->withQueryString()
+            ->through(fn (Movimiento $movimiento) => $this->hydrate($movimiento));
     }
 
     public function findOrFail(int $id): Fluent

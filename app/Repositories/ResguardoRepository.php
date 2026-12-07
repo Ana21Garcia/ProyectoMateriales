@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Enums\EstadoResguardo;
 use App\Models\Resguardo;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -37,22 +38,38 @@ class ResguardoRepository
     public function __construct(private CatalogoRepository $catalogo) {}
 
     /**
-     * @return Collection<int, Fluent>
+     * Resguardos de la página actual; la búsqueda y los filtros (estado y persona
+     * responsable) se resuelven en la base.
+     *
+     * @return LengthAwarePaginator<int, Fluent>
      */
-    public function all(?EstadoResguardo $estado = null, ?string $buscar = null): Collection
+    public function all(?EstadoResguardo $estado = null, ?string $buscar = null, ?int $idPersona = null): LengthAwarePaginator
     {
-        return $this->propios()
+        $consulta = $this->propios()
             ->with(self::RELACIONES)
             ->when($estado, fn ($consulta) => $consulta->where('Estado_Resguardo', $estado->value))
+            ->when($idPersona, fn ($consulta) => $consulta->where('Id_Usuario', $idPersona));
+
+        CatalogoRepository::buscarPorPalabras($consulta, $buscar, function (Builder $condicion, string $patron) {
+            // «RES-2026-0003» o «0003» buscan el resguardo número 3.
+            $numeroDeFolio = preg_match('/(\d+)%$/', $patron, $coincidencia) ? (int) $coincidencia[1] : null;
+
+            $condicion->whereHas('mueble', fn (Builder $mueble) => $mueble
+                ->where('Nombre_Mueble', 'like', $patron)
+                ->orWhere('Codigo_Mueble', 'like', $patron))
+                ->orWhereHas('usuario', fn (Builder $usuario) => $usuario
+                    ->where('Nombre_Usuario', 'like', $patron)
+                    ->orWhere('APaterno_Usuario', 'like', $patron)
+                    ->orWhere('AMaterno_Responsable', 'like', $patron))
+                ->when($numeroDeFolio, fn (Builder $folio) => $folio->orWhere('Folio_Resguardo', $numeroDeFolio));
+        });
+
+        return $consulta
             ->orderByDesc('Fech_Resguardo')
             ->orderByDesc('Folio_Resguardo')
-            ->get()
-            ->map(fn (Resguardo $resguardo) => $this->hydrate($resguardo))
-            ->when($buscar, fn (Collection $items) => $items->filter(fn (Fluent $res) => str_contains(
-                mb_strtolower("{$res->folio_resguardo} {$res->mueble?->nombre_mueble} {$res->mueble?->codigo_mueble} {$res->usuario?->nombre_completo}"),
-                mb_strtolower($buscar),
-            )))
-            ->values();
+            ->paginate(config('app.por_pagina'))
+            ->withQueryString()
+            ->through(fn (Resguardo $resguardo) => $this->hydrate($resguardo));
     }
 
     public function findOrFail(int $id): Fluent
@@ -161,10 +178,11 @@ class ResguardoRepository
      *
      * @return Collection<int, Fluent>
      */
-    public function delPeriodo(?string $desde, ?string $hasta, ?EstadoResguardo $estado = null): Collection
+    public function delPeriodo(?string $desde, ?string $hasta, ?EstadoResguardo $estado = null, ?int $idPersona = null): Collection
     {
         return $this->propios()
             ->with(self::RELACIONES)
+            ->when($idPersona, fn ($consulta) => $consulta->where('Id_Usuario', $idPersona))
             ->when($desde, fn ($consulta) => $consulta->whereDate('Fech_Resguardo', '>=', $desde))
             ->when($hasta, fn ($consulta) => $consulta->whereDate('Fech_Resguardo', '<=', $hasta))
             ->when($estado, fn ($consulta) => $consulta->where('Estado_Resguardo', $estado->value))

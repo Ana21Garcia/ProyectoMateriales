@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Edificio;
+use App\Repositories\InventarioRepository;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -82,6 +83,11 @@ class InventarioEjemploSeeder extends Seeder
             ['Id_mov' => 4, 'Fech_mov' => '2026-10-28 00:00:00', 'Tipo_mov' => 'reasignacion', 'FechVal_mov' => '2026-10-30', 'Estado_mov' => 'rechazada', 'Observaciones_mov' => 'El área destino no cuenta con espacio.', 'Id_Mueble' => 6, 'Id_Area_Origen' => 4, 'Id_Area_Destino' => 5],
             ['Id_mov' => 5, 'Fech_mov' => '2026-10-15 00:00:00', 'Tipo_mov' => 'baja', 'FechVal_mov' => '2026-10-16', 'Estado_mov' => 'baja', 'Observaciones_mov' => 'Equipo sin reparación posible; se envía a almacén para baja.', 'Id_Mueble' => 7, 'Id_Area_Origen' => 7, 'Id_Area_Destino' => null],
         ]);
+
+        // El inventario se calcula con los muebles y resguardos anteriores.
+        if (DB::table('inventario')->doesntExist()) {
+            app(InventarioRepository::class)->sincronizarTodo();
+        }
     }
 
     /**

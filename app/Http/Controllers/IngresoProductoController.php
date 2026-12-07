@@ -7,6 +7,7 @@ use App\Http\Requests\IngresoRequest;
 use App\Models\Ingreso;
 use App\Models\Mueble;
 use App\Repositories\CatalogoRepository;
+use App\Repositories\MuebleRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ class IngresoProductoController extends Controller
             }))
             ->latest('Fecha_Ingreso')
             ->latest('Id_Ingreso')
-            ->paginate(15)
+            ->paginate(config('app.por_pagina'))
             ->withQueryString();
 
         return view('ingresos.index', [
@@ -52,9 +53,10 @@ class IngresoProductoController extends Controller
     }
 
     /**
-     * Registra el mueble (en revisión) y su ingreso pendiente de aprobación.
+     * Registra el mueble (en revisión), su ingreso pendiente de aprobación y los
+     * archivos de la factura, que se guardan como facturas de compra del mueble.
      */
-    public function store(IngresoRequest $request): RedirectResponse
+    public function store(IngresoRequest $request, MuebleRepository $muebles): RedirectResponse
     {
         $datos = $request->validated();
 
@@ -83,6 +85,8 @@ class IngresoProductoController extends Controller
             ]);
         });
 
+        $muebles->agregarFacturas($ingreso->mueble, $request->file('facturas', []));
+
         return redirect()
             ->route('ingresos.show', $ingreso->Id_Ingreso)
             ->with('status', "Ingreso de «{$datos['nombre_mueble']}» registrado. Queda pendiente de aprobación.");
@@ -91,12 +95,15 @@ class IngresoProductoController extends Controller
     public function show(int $ingreso): View
     {
         return view('ingresos.show', [
-            'ingreso' => Ingreso::query()->with(['usuario', 'mueble.area'])->findOrFail($ingreso),
+            'ingreso' => Ingreso::query()
+                ->with(['usuario', 'mueble.area', 'mueble.facturas' => fn ($facturas) => $facturas->orderBy('Id_Factura')])
+                ->findOrFail($ingreso),
         ]);
     }
 
     /**
-     * Aprueba o rechaza un ingreso pendiente. Al aprobarlo, el mueble queda disponible en el inventario.
+     * Aprueba o rechaza un ingreso pendiente. Al aprobarlo, el mueble queda en buen estado
+     * y entra solo al inventario (MuebleObserver).
      */
     public function cambiarEstado(Request $request, int $ingreso): RedirectResponse
     {

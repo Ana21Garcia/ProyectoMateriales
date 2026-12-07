@@ -128,6 +128,7 @@ class MovimientoTest extends TestCase
 
         $this->patch(route('movimientos.estado', 6), ['estado_mov' => 'completada']);
         $this->assertDatabaseHas('mueble', ['Id_Mueble' => 5, 'Estado_Mueble' => 'Baja', 'Id_Area' => 3]);
+        $this->assertDatabaseHas('inventario', ['Id_Mueble' => 5, 'Estado_Inven' => 'Baja']);
     }
 
     public function test_un_traslado_si_pide_area_destino(): void

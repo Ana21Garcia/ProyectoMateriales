@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\AjustesController;
 use App\Http\Controllers\AreaController;
+use App\Http\Controllers\AyudaController;
 use App\Http\Controllers\GeneradorReporteController;
 use App\Http\Controllers\IngresoProductoController;
-use App\Http\Controllers\InventarioMuebleController;
+use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\MovimientoController;
+use App\Http\Controllers\MuebleController;
 use App\Http\Controllers\PersonaController;
 use App\Http\Controllers\RecuperarContrasenaController;
 use App\Http\Controllers\ReporteController;
@@ -24,8 +26,6 @@ Route::middleware('guest')->group(function () {
         Route::post('restablecer-contrasena', 'restablecer')->middleware('throttle:10,1')->name('password.update');
     });
 });
-
-Route::get('sesion-cerrada', [AjustesController::class, 'sesionCerrada'])->name('sesion.cerrada');
 
 Route::middleware(['auth', 'throttle:consultas'])->group(function () {
     Route::redirect('/', '/movimientos');
@@ -76,13 +76,27 @@ Route::middleware(['auth', 'throttle:consultas'])->group(function () {
     Route::resource('personas', PersonaController::class)
         ->only(['index', 'create', 'store']);
 
-    Route::controller(InventarioMuebleController::class)->prefix('inventario')->name('inventario.')->group(function () {
-        Route::get('muebles', 'index')->name('muebles');
-        Route::get('personas', 'personas')->name('personas');
-    });
+    Route::resource('muebles', MuebleController::class)
+        ->whereNumber('mueble');
+
+    Route::controller(MuebleController::class)->prefix('muebles/{mueble}/facturas/{factura}')->name('muebles.facturas.')
+        ->whereNumber(['mueble', 'factura'])
+        ->group(function () {
+            Route::get('/', 'verFactura')->name('ver');
+            Route::delete('/', 'eliminarFactura')->name('eliminar');
+        });
+
+    // El inventario es de solo consulta: cambia cuando se modifica un mueble o un resguardo.
+    Route::get('inventario', [InventarioController::class, 'index'])->name('inventario.index');
+
+    Route::post('ayuda/preguntar', [AyudaController::class, 'preguntar'])
+        ->middleware('throttle:30,1')
+        ->name('ayuda.preguntar');
 
     Route::controller(AjustesController::class)->group(function () {
         Route::get('ajustes', 'index')->name('ajustes.index');
+        Route::get('ajustes/perfil/editar', 'editar')->name('ajustes.editar');
+        Route::put('ajustes/perfil', 'actualizarPerfil')->name('ajustes.perfil');
         Route::get('ajustes/foto', 'verFoto')->name('ajustes.foto.ver');
         Route::post('ajustes/foto', 'actualizarFoto')->name('ajustes.foto');
         Route::delete('ajustes/foto', 'eliminarFoto')->name('ajustes.foto.eliminar');

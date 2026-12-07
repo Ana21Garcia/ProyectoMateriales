@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\FacturaMueble;
 use App\Models\Usuario;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class IngresoTest extends TestCase
@@ -115,13 +118,63 @@ class IngresoTest extends TestCase
         $this->assertDatabaseHas('mueble', ['Codigo_Mueble' => 'ITS-MOB-0200', 'Estado_Mueble' => 'Baja']);
     }
 
-    public function test_el_inventario_muestra_los_muebles(): void
+    public function test_sube_el_archivo_de_la_factura_con_el_ingreso(): void
     {
-        $this->get(route('inventario.muebles'))
-            ->assertOk()
-            ->assertSee('ITS-MOB-0001')
-            ->assertSee('Escritorio ejecutivo')
-            ->assertSee('href="'.route('ingresos.create').'"', false);
+        Storage::fake('local');
+
+        $this->get(route('ingresos.create'))->assertSee('Archivo de la factura o recibo')->assertSee('data-zona-archivos', false);
+
+        $this->post(route('ingresos.store'), $this->datosValidos([
+            'facturas' => [
+                UploadedFile::fake()->create('factura-A10234.pdf', 200, 'application/pdf'),
+                UploadedFile::fake()->image('recibo.jpg'),
+            ],
+        ]))->assertSessionHasNoErrors();
+
+        // Se guardan como facturas de compra del mueble que entró con el ingreso.
+        $this->assertDatabaseHas('factura_mueble', ['Id_Mueble' => 8, 'Nombre_Original' => 'factura-A10234.pdf', 'Tipo_Mime' => 'application/pdf']);
+        $this->assertDatabaseHas('factura_mueble', ['Id_Mueble' => 8, 'Nombre_Original' => 'recibo.jpg']);
+        $this->assertCount(2, Storage::disk('local')->files('facturas-muebles/8'));
+
+        $factura = FacturaMueble::query()->where('Nombre_Original', 'factura-A10234.pdf')->firstOrFail();
+
+        $this->get(route('ingresos.show', 1))
+            ->assertSee('factura-A10234.pdf')
+            ->assertSee('recibo.jpg')
+            ->assertSee(route('muebles.facturas.ver', [8, $factura->Id_Factura]));
+        $this->get(route('muebles.show', 8))->assertSee('factura-A10234.pdf');
+        $this->get(route('muebles.facturas.ver', [8, $factura->Id_Factura]))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    }
+
+    public function test_valida_los_archivos_de_la_factura(): void
+    {
+        Storage::fake('local');
+
+        $this->post(route('ingresos.store'), $this->datosValidos([
+            'facturas' => [UploadedFile::fake()->image('uno.jpg'), UploadedFile::fake()->image('dos.jpg'), UploadedFile::fake()->image('tres.jpg')],
+        ]))->assertSessionHasErrors('facturas');
+
+        $this->post(route('ingresos.store'), $this->datosValidos([
+            'facturas' => [UploadedFile::fake()->create('factura.docx', 50, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')],
+        ]))->assertSessionHasErrors('facturas.0');
+
+        $this->post(route('ingresos.store'), $this->datosValidos([
+            'facturas' => [UploadedFile::fake()->create('escaneo.pdf', FacturaMueble::PESO_MAXIMO_KB + 1, 'application/pdf')],
+        ]))->assertSessionHasErrors(['facturas.0' => 'Cada archivo de la factura debe pesar como máximo 5 MB.']);
+
+        // Si los archivos no son válidos no se registra nada.
+        $this->assertDatabaseCount('ingreso', 0);
+        $this->assertDatabaseMissing('mueble', ['Codigo_Mueble' => 'ITS-MOB-0200']);
+        $this->assertEmpty(Storage::disk('local')->allFiles());
+    }
+
+    public function test_el_ingreso_sin_archivo_ofrece_subirlo_desde_el_mueble(): void
+    {
+        $this->post(route('ingresos.store'), $this->datosValidos());
+
+        $this->get(route('ingresos.show', 1))
+            ->assertSee('Sin archivo.')
+            ->assertSee('href="'.route('muebles.edit', 8).'"', false);
     }
 
     public function test_los_ingresos_requieren_sesion(): void
@@ -130,6 +183,6 @@ class IngresoTest extends TestCase
 
         $this->get(route('ingresos.index'))->assertRedirect(route('login'));
         $this->get(route('personas.index'))->assertRedirect(route('login'));
-        $this->get(route('inventario.muebles'))->assertRedirect(route('login'));
+        $this->get(route('inventario.index'))->assertRedirect(route('login'));
     }
 }

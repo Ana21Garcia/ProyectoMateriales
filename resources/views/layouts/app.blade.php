@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Inventario') · Recursos Materiales</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @fonts
@@ -11,12 +12,14 @@
 <body class="flex min-h-screen flex-col bg-fondo font-sans text-oscuro antialiased">
     @php
         $menu = [
+            ['ruta' => 'muebles.index', 'patron' => 'muebles.*', 'texto' => 'Muebles'],
             ['ruta' => 'movimientos.index', 'patron' => 'movimientos.*', 'texto' => 'Movimientos'],
             ['ruta' => 'resguardos.index', 'patron' => 'resguardos.*', 'texto' => 'Resguardos'],
             ['ruta' => 'ingresos.index', 'patron' => 'ingresos.*', 'texto' => 'Ingresos'],
             ['ruta' => 'areas.index', 'patron' => 'areas.*', 'texto' => 'Áreas'],
             ['ruta' => 'personas.index', 'patron' => 'personas.*', 'texto' => 'Personas'],
             ['ruta' => 'reportes.index', 'patron' => 'reportes.*', 'texto' => 'Reportes'],
+            ['ruta' => 'inventario.index', 'patron' => 'inventario.*', 'texto' => 'Inventario'],
         ];
     @endphp
 
@@ -77,41 +80,6 @@
                     </a>
                 @endforeach
 
-                {{-- Menú desplegable de Inventario Protegido --}}
-                @if (Route::has('inventario.muebles'))
-                    <details class="group relative">
-                        <summary @class([
-                            'flex cursor-pointer list-none items-center gap-1 rounded-lg px-4 py-2 text-sm font-semibold transition [&::-webkit-details-marker]:hidden',
-                            'bg-white/15 text-white' => request()->routeIs('inventario.*'),
-                            'text-white/70 hover:bg-white/10 hover:text-white' => ! request()->routeIs('inventario.*'),
-                        ])>
-                            Inventario
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4 transition-transform duration-300 group-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                        </summary>
-                        <div class="absolute top-full right-0 z-20 mt-2 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
-                            
-                            <a href="{{ route('inventario.muebles') }}" @class([
-                                'block px-4 py-2.5 text-sm font-medium transition',
-                                'bg-slate-50 text-institucional font-bold' => request()->routeIs('inventario.muebles'),
-                                'text-oscuro hover:bg-slate-50' => ! request()->routeIs('inventario.muebles'),
-                            ])>Productos (Muebles)</a>
-                            
-                            @if (Route::has('inventario.personas'))
-                                <a href="{{ route('inventario.personas') }}" @class([
-                                    'block px-4 py-2.5 text-sm font-medium transition',
-                                    'bg-slate-50 text-institucional font-bold' => request()->routeIs('inventario.personas'),
-                                    'text-oscuro hover:bg-slate-50' => ! request()->routeIs('inventario.personas'),
-                                ])>Directorio de Personas</a>
-                            @else
-                                <a href="{{ route('personas.index') }}" @class([
-                                    'block px-4 py-2.5 text-sm font-medium transition',
-                                    'bg-slate-50 text-institucional font-bold' => request()->routeIs('personas.*'),
-                                    'text-oscuro hover:bg-slate-50' => ! request()->routeIs('personas.*'),
-                                ])>Directorio de Personas</a>
-                            @endif
-                        </div>
-                    </details>
-                @endif
             </nav>
         </div>
         <div class="h-1 bg-lima"></div>
@@ -166,6 +134,8 @@
             });
         })();
     </script>
+    @include('partials.asistente')
+
     @stack('scripts')
 </body>
 </html>

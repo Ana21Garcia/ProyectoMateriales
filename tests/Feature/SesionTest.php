@@ -85,9 +85,9 @@ class SesionTest extends TestCase
 
         $respuesta = $this->get(route('resguardos.index'))
             ->assertOk()
-            ->assertSeeInOrder(['Movimientos', 'Resguardos', 'Ingresos', 'Áreas', 'Personas', 'Reportes', 'Inventario']);
+            ->assertSeeInOrder(['Muebles', 'Movimientos', 'Resguardos', 'Ingresos', 'Áreas', 'Personas', 'Reportes', 'Inventario']);
 
-        foreach (['movimientos.index', 'resguardos.index', 'ingresos.index', 'areas.index', 'personas.index', 'reportes.index', 'inventario.muebles', 'inventario.personas'] as $ruta) {
+        foreach (['muebles.index', 'movimientos.index', 'resguardos.index', 'ingresos.index', 'areas.index', 'personas.index', 'reportes.index', 'inventario.index'] as $ruta) {
             $respuesta->assertSee('href="'.route($ruta).'"', false);
         }
     }
@@ -103,9 +103,12 @@ class SesionTest extends TestCase
     {
         $this->actingAs(Usuario::factory()->create());
 
-        $this->post(route('cerrar-sesion'))->assertRedirect(route('sesion.cerrada'));
+        // Cierra la sesión y vuelve directo al inicio de sesión, sin página intermedia.
+        $this->post(route('cerrar-sesion'))->assertRedirect(route('login'));
 
         $this->assertGuest();
-        $this->get(route('sesion.cerrada'))->assertOk()->assertSee('Sesión cerrada');
+        $this->get(route('login'))->assertOk()->assertSee('Correo electrónico');
+        $this->get('/sesion-cerrada')->assertNotFound();
+        $this->get(route('movimientos.index'))->assertRedirect(route('login'));
     }
 }

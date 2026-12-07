@@ -21,10 +21,12 @@ class ResguardoController extends Controller
     public function index(Request $request): View
     {
         $estado = EstadoResguardo::tryFrom((string) $request->query('estado'));
+        $persona = $this->catalogo->usuario($request->integer('persona') ?: null);
 
         return view('resguardos.index', [
-            'resguardos' => $this->resguardos->all($estado, $request->query('buscar')),
+            'resguardos' => $this->resguardos->all($estado, $request->query('buscar'), $persona?->id_usuario),
             'estadoActual' => $estado,
+            'persona' => $persona,
         ]);
     }
 

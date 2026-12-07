@@ -1,4 +1,6 @@
-import Swal from 'sweetalert2';
+import { confirmar } from './alertas';
+import { iniciarAsistente } from './asistente';
+import { iniciarZonasDeArchivos } from './zona-archivos';
 
 /**
  * Confirmación con SweetAlert antes de enviar un formulario.
@@ -108,28 +110,20 @@ document.addEventListener('submit', async (evento) => {
     evento.preventDefault();
 
     const config = confirmaciones[tipo] ?? confirmaciones.aviso;
-    const resultado = await Swal.fire({
-        icon: config.icon,
-        title: origen.dataset.confirmarTitulo ?? config.titulo,
-        text: origen.dataset.confirmarTexto ?? config.texto,
-        showCancelButton: true,
-        confirmButtonText: config.boton,
-        cancelButtonText: 'Cancelar',
-        reverseButtons: true,
-        focusCancel: config.enfocarCancelar,
-        buttonsStyling: false,
-        customClass: {
-            popup: 'font-sans rounded-xl',
-            title: 'text-oscuro',
-            htmlContainer: 'text-slate-600',
-            actions: 'gap-3',
-            confirmButton: config.clase,
-            cancelButton: 'btn btn-secondary',
-        },
+    const confirmado = await confirmar({
+        icono: config.icon,
+        titulo: origen.dataset.confirmarTitulo ?? config.titulo,
+        texto: origen.dataset.confirmarTexto ?? config.texto,
+        boton: config.boton,
+        clase: config.clase,
+        enfocarCancelar: config.enfocarCancelar,
     });
 
-    if (resultado.isConfirmed) {
+    if (confirmado) {
         formulario.dataset.confirmado = '1';
         formulario.requestSubmit(boton ?? undefined);
     }
 });
+
+iniciarZonasDeArchivos();
+iniciarAsistente();

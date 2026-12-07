@@ -9,6 +9,7 @@
         $columnasActuales = old('columnas', $parametros['columnas']);
         $estadoActual = old('estado', $parametros['estado']);
         $tipoActual = old('tipo', $parametros['tipo']);
+        $personaActual = old('persona', $parametros['persona'] ?? null);
     @endphp
 
     <div class="grid gap-6 lg:grid-cols-3">
@@ -76,6 +77,16 @@
                             <option value="{{ $tipo->value }}" @selected($tipoActual === $tipo->value)>{{ $tipo->label() }}</option>
                         @endforeach
                     </select>
+                </div>
+                <div data-solo-modulo="resguardos">
+                    <label for="persona" class="form-label">Persona responsable</label>
+                    <select id="persona" name="persona" class="form-input @error('persona') border-guinda @enderror">
+                        <option value="">Todas las personas</option>
+                        @foreach ($personas as $persona)
+                            <option value="{{ $persona->id_usuario }}" @selected((string) $personaActual === (string) $persona->id_usuario)>{{ $persona->nombre_completo }}</option>
+                        @endforeach
+                    </select>
+                    @error('persona') <p class="form-error" role="alert">{{ $message }}</p> @enderror
                 </div>
                 @error('estado') <p class="form-error sm:col-span-2" role="alert">{{ $message }}</p> @enderror
             </div>
@@ -155,6 +166,7 @@
                     </li>
                 @endforelse
             </ul>
+            {{ $guardados->onEachSide(0)->links() }}
         </aside>
     </div>
 
@@ -168,6 +180,11 @@
                     </p>
                     <h2 id="titulo-vista-previa" class="text-lg font-bold">{{ $reporte['titulo'] }}</h2>
                     <p class="text-sm text-slate-500">{{ $reporte['periodo'] }} · {{ $reporte['total'] }} registro(s)</p>
+                    @if (count($reporte['filas']) > config('app.por_pagina'))
+                        <p class="mt-1 text-xs text-dorado">
+                            La vista previa muestra los primeros {{ config('app.por_pagina') }} registros; el PDF y el Excel incluyen todos.
+                        </p>
+                    @endif
                 </div>
             </div>
             <div class="overflow-x-auto">

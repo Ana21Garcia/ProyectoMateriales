@@ -41,9 +41,15 @@ class AjustesTest extends TestCase
 
         $this->get(route('ajustes.index'))
             ->assertOk()
+            ->assertSee('Mi perfil')
+            ->assertSee('María López Hernández')
+            ->assertSee('href="'.route('ajustes.editar').'"', false);
+
+        $this->get(route('ajustes.editar'))
+            ->assertOk()
             ->assertSee('Foto de perfil')
-            ->assertSee('Cambiar contraseña')
-            ->assertSee('María López Hernández');
+            ->assertSee('Datos de la cuenta')
+            ->assertSee('Cambiar contraseña');
     }
 
     public function test_cambia_la_contrasena(): void
@@ -52,7 +58,7 @@ class AjustesTest extends TestCase
             'contrasena_actual' => self::CONTRASENA_ACTUAL,
             'contrasena' => 'NuevaClave123$',
             'contrasena_confirmation' => 'NuevaClave123$',
-        ])->assertRedirect(route('ajustes.index'))->assertSessionHasNoErrors();
+        ])->assertRedirect(route('ajustes.editar'))->assertSessionHasNoErrors();
 
         $this->assertTrue(app(PerfilRepository::class)->verificarContrasena('NuevaClave123$'));
     }
@@ -83,15 +89,28 @@ class AjustesTest extends TestCase
     public function test_cambia_y_quita_la_foto_de_perfil(): void
     {
         $this->post(route('ajustes.foto'), ['foto' => UploadedFile::fake()->image('yo.jpg')])
-            ->assertRedirect(route('ajustes.index'));
+            ->assertRedirect(route('ajustes.editar'));
 
         $archivos = Storage::disk('local')->files('fotos-perfil');
         $this->assertCount(1, $archivos);
+        $this->assertDatabaseHas('usuario', ['Correo_Usuario' => 'maria.lopez@itssmt.edu.mx', 'Foto_Usuario' => $archivos[0]]);
         $this->get(route('ajustes.index'))->assertSee(route('ajustes.foto.ver'));
         $this->get(route('ajustes.foto.ver'))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
 
-        $this->delete(route('ajustes.foto.eliminar'))->assertRedirect(route('ajustes.index'));
+        // La foto se conserva al cerrar e iniciar sesión otra vez.
+        $usuario = auth()->user();
+        $this->flushSession();
+        auth()->logout();
+        $this->actingAs($usuario->fresh());
+        $this->get(route('ajustes.foto.ver'))->assertOk();
+
+        // Al cambiarla se borra la anterior.
+        $this->post(route('ajustes.foto'), ['foto' => UploadedFile::fake()->image('nueva.png')]);
+        $this->assertCount(1, Storage::disk('local')->files('fotos-perfil'));
+
+        $this->delete(route('ajustes.foto.eliminar'))->assertRedirect(route('ajustes.editar'));
         $this->assertCount(0, Storage::disk('local')->files('fotos-perfil'));
+        $this->assertDatabaseHas('usuario', ['Correo_Usuario' => 'maria.lopez@itssmt.edu.mx', 'Foto_Usuario' => null]);
     }
 
     public function test_rechaza_archivos_que_no_son_imagen(): void

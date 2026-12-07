@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\EstadoResguardo;
+use App\Observers\ResguardoObserver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property ?string $Foto_Resguardo
  * @property ?int $Id_Usuario_Registro Usuario que capturó el resguardo.
  */
+#[ObservedBy(ResguardoObserver::class)]
 #[Fillable(['Fech_Resguardo', 'Estado_Resguardo', 'Id_Mueble', 'Id_Usuario', 'Id_Ubi', 'Foto_Resguardo', 'Id_Usuario_Registro'])]
 class Resguardo extends Model
 {

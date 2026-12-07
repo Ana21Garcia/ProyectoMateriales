@@ -86,6 +86,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Registros por página
+    |--------------------------------------------------------------------------
+    |
+    | Cuántos registros muestra cada listado del sistema por página. Se cargan
+    | de la base solo los de la página actual para no saturar el servidor.
+    |
+    */
+
+    'por_pagina' => (int) env('REGISTROS_POR_PAGINA', 20),
+
+    /*
+    |--------------------------------------------------------------------------
     | Encryption Key
     |--------------------------------------------------------------------------
     |

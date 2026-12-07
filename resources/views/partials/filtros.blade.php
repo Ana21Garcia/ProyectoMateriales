@@ -3,9 +3,13 @@
     - La lupa envía la búsqueda (también funciona con Enter).
     - Al elegir un estado se filtra automáticamente.
     Variables: $ruta, $placeholder, $estados (casos del enum) y $estadoActual.
-    Opcionales: $tipos y $tipoActual para filtrar por tipo de movimiento.
+    Opcionales: $tipos y $tipoActual para filtrar por tipo de movimiento, y $ocultos
+    (nombre => valor) para conservar otros filtros al buscar, como la persona en resguardos.
 --}}
 <form method="GET" action="{{ $ruta }}" class="flex flex-wrap items-end gap-3 border-b border-slate-200 p-4" role="search">
+    @foreach (array_filter($ocultos ?? [], fn ($valor) => filled($valor)) as $nombre => $valor)
+        <input type="hidden" name="{{ $nombre }}" value="{{ $valor }}">
+    @endforeach
     <div class="min-w-60 flex-1">
         <label for="buscar" class="form-label">Buscar</label>
         <div class="relative">

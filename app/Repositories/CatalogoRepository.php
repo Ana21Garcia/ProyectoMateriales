@@ -7,6 +7,8 @@ use App\Models\Area;
 use App\Models\Edificio;
 use App\Models\Mueble;
 use App\Models\Usuario;
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Fluent;
@@ -27,6 +29,23 @@ class CatalogoRepository
     public static function aFluent(Model $modelo, array $extra = []): Fluent
     {
         return new Fluent([...array_change_key_case($modelo->attributesToArray()), ...$extra]);
+    }
+
+    /**
+     * Filtra en la base por cada palabra buscada: todas deben aparecer en alguna
+     * de las columnas que revise $porPalabra (así «María López» encuentra a la persona
+     * aunque nombre y apellido estén en columnas distintas).
+     *
+     * @param  Builder<covariant Model>  $consulta
+     * @param  Closure(Builder<covariant Model>, string): void  $porPalabra
+     */
+    public static function buscarPorPalabras(Builder $consulta, ?string $buscar, Closure $porPalabra): void
+    {
+        $palabras = preg_split('/\s+/u', trim((string) $buscar), -1, PREG_SPLIT_NO_EMPTY);
+
+        foreach ($palabras as $palabra) {
+            $consulta->where(fn (Builder $condicion) => $porPalabra($condicion, "%{$palabra}%"));
+        }
     }
 
     /**
@@ -54,10 +73,10 @@ class CatalogoRepository
     /**
      * @return Collection<int, Fluent>
      */
-    public function usuarios(): Collection
+    public function usuarios(bool $incluirInactivos = false): Collection
     {
         return Usuario::query()
-            ->where('Estatus', Usuario::ACTIVO)
+            ->unless($incluirInactivos, fn ($consulta) => $consulta->where('Estatus', Usuario::ACTIVO))
             ->orderBy('Nombre_Usuario')
             ->get()
             ->mapWithKeys(fn (Usuario $usuario) => [$usuario->Id_Usuario => $this->usuarioFluent($usuario)]);
@@ -94,12 +113,15 @@ class CatalogoRepository
      */
     public function moverMueble(int $idMueble, int $idArea): void
     {
-        Mueble::query()->whereKey($idMueble)->update(['Id_Area' => $idArea]);
+        Mueble::query()->find($idMueble)?->update(['Id_Area' => $idArea]);
     }
 
+    /**
+     * Se actualiza a través del modelo para que el inventario se sincronice (MuebleObserver).
+     */
     public function cambiarEstadoMueble(int $idMueble, string $estado): void
     {
-        Mueble::query()->whereKey($idMueble)->update(['Estado_Mueble' => $estado]);
+        Mueble::query()->find($idMueble)?->update(['Estado_Mueble' => $estado]);
     }
 
     public function areaFluent(Area $area): Fluent

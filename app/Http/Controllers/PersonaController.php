@@ -15,7 +15,7 @@ class PersonaController extends Controller
     public function index(): View
     {
         return view('personas.index', [
-            'personas' => Usuario::query()->with('roles')->latest('Id_Usuario')->paginate(15),
+            'personas' => Usuario::query()->with('roles')->latest('Id_Usuario')->paginate(config('app.por_pagina')),
         ]);
     }
 

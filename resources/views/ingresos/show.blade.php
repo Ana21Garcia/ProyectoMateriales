@@ -79,8 +79,32 @@
                         <dd class="mt-1">{{ $ingreso->Procedencia_Ingreso ?? '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs font-bold tracking-wide text-slate-500 uppercase">Factura</dt>
+                        <dt class="text-xs font-bold tracking-wide text-slate-500 uppercase">Número de factura</dt>
                         <dd class="mt-1">{{ $ingreso->Factura_Ingreso ?? '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs font-bold tracking-wide text-slate-500 uppercase">Archivo de la factura</dt>
+                        <dd class="mt-1">
+                            <ul class="space-y-2">
+                                @forelse ($mueble?->facturas ?? [] as $factura)
+                                    <li>
+                                        <a href="{{ route('muebles.facturas.ver', [$mueble->Id_Mueble, $factura->Id_Factura]) }}" target="_blank" rel="noopener"
+                                           class="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 transition duration-150 hover:border-institucional hover:bg-institucional/5 motion-reduce:transition-none">
+                                            <span class="badge {{ $factura->esPdf() ? 'bg-guinda/10 text-guinda ring-guinda' : 'bg-institucional/10 text-institucional ring-institucional' }}">{{ $factura->esPdf() ? 'PDF' : 'Imagen' }}</span>
+                                            <span class="min-w-0 flex-1 truncate font-semibold">{{ $factura->Nombre_Original }}</span>
+                                            <span class="text-xs text-slate-500">{{ $factura->pesoLegible() }}</span>
+                                        </a>
+                                    </li>
+                                @empty
+                                    <li class="text-slate-500">
+                                        Sin archivo.
+                                        @if ($mueble)
+                                            <a href="{{ route('muebles.edit', $mueble->Id_Mueble) }}" class="font-semibold text-institucional hover:underline">Subirlo desde el mueble</a>
+                                        @endif
+                                    </li>
+                                @endforelse
+                            </ul>
+                        </dd>
                     </div>
                     @if ($ingreso->FechaVal_Ingreso)
                         <div>

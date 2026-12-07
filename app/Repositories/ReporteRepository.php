@@ -7,7 +7,8 @@ use App\Enums\EstadoResguardo;
 use App\Enums\ModuloReporte;
 use App\Enums\TipoMovimiento;
 use App\Models\ReporteGuardado;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use App\Models\Usuario;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -28,7 +29,7 @@ class ReporteRepository
     /**
      * Arma el reporte listo para mostrarse, descargarse en PDF o en Excel.
      *
-     * @param  array{modulo: string, fecha_inicio?: ?string, fecha_fin?: ?string, estado?: ?string, tipo?: ?string, columnas: list<string>, nombre?: ?string}  $parametros
+     * @param  array{modulo: string, fecha_inicio?: ?string, fecha_fin?: ?string, estado?: ?string, tipo?: ?string, persona?: ?int, columnas: list<string>, nombre?: ?string}  $parametros
      * @return array{titulo: string, folio: ?string, periodo: string, modulo: ModuloReporte, encabezados: list<string>, filas: list<list<string>>, total: int}
      */
     public function armar(array $parametros): array
@@ -37,10 +38,17 @@ class ReporteRepository
         $columnas = $this->columnasValidas($modulo, $parametros['columnas']);
         $registros = $this->registros($modulo, $parametros);
 
+        $persona = $modulo === ModuloReporte::Resguardos ? Usuario::query()->find($parametros['persona'] ?? null) : null;
+        $periodo = $this->describirPeriodo($parametros['fecha_inicio'] ?? null, $parametros['fecha_fin'] ?? null);
+
         return [
-            'titulo' => filled($parametros['nombre'] ?? null) ? $parametros['nombre'] : "Reporte de {$modulo->label()}",
+            'titulo' => match (true) {
+                filled($parametros['nombre'] ?? null) => $parametros['nombre'],
+                $persona !== null => "Resguardos de {$persona->nombreCompleto()}",
+                default => "Reporte de {$modulo->label()}",
+            },
             'folio' => $parametros['folio'] ?? null,
-            'periodo' => $this->describirPeriodo($parametros['fecha_inicio'] ?? null, $parametros['fecha_fin'] ?? null),
+            'periodo' => $persona ? "{$periodo} · Responsable: {$persona->nombreCompleto()}" : $periodo,
             'modulo' => $modulo,
             'encabezados' => array_values(array_map(fn (string $columna) => $modulo->columnas()[$columna], $columnas)),
             'filas' => $this->filas($modulo, $registros, $columnas),
@@ -64,14 +72,15 @@ class ReporteRepository
     }
 
     /**
-     * @return EloquentCollection<int, ReporteGuardado>
+     * @return LengthAwarePaginator<int, ReporteGuardado>
      */
-    public function guardados(): EloquentCollection
+    public function guardados(): LengthAwarePaginator
     {
         return ReporteGuardado::query()
             ->where('Id_Usuario', Auth::id())
             ->latest('updated_at')
-            ->get();
+            ->paginate(config('app.por_pagina'), pageName: 'pagina_guardados')
+            ->withQueryString();
     }
 
     public function guardadoOrFail(int $id): ReporteGuardado
@@ -80,7 +89,7 @@ class ReporteRepository
     }
 
     /**
-     * @param  array{modulo: string, fecha_inicio?: ?string, fecha_fin?: ?string, estado?: ?string, tipo?: ?string, columnas: list<string>, nombre: string}  $parametros
+     * @param  array{modulo: string, fecha_inicio?: ?string, fecha_fin?: ?string, estado?: ?string, tipo?: ?string, persona?: ?int, columnas: list<string>, nombre: string}  $parametros
      */
     public function guardar(array $parametros): ReporteGuardado
     {
@@ -95,6 +104,7 @@ class ReporteRepository
                 'Filtros' => [
                     'estado' => $parametros['estado'] ?? null,
                     'tipo' => $modulo === ModuloReporte::Movimientos ? ($parametros['tipo'] ?? null) : null,
+                    'persona' => $modulo === ModuloReporte::Resguardos ? ($parametros['persona'] ?? null) : null,
                 ],
                 'Columnas' => $this->columnasValidas($modulo, $parametros['columnas']),
                 'Id_Usuario' => Auth::id(),
@@ -132,7 +142,7 @@ class ReporteRepository
     /**
      * Parámetros de un reporte guardado, con la misma forma que los del formulario.
      *
-     * @return array{modulo: string, fecha_inicio: ?string, fecha_fin: ?string, estado: ?string, tipo: ?string, columnas: list<string>, nombre: string, folio: string}
+     * @return array{modulo: string, fecha_inicio: ?string, fecha_fin: ?string, estado: ?string, tipo: ?string, persona: ?int, columnas: list<string>, nombre: string, folio: string}
      */
     public function parametrosDe(ReporteGuardado $reporte): array
     {
@@ -142,6 +152,7 @@ class ReporteRepository
             'fecha_fin' => $reporte->Fecha_Fin?->toDateString(),
             'estado' => $reporte->Filtros['estado'] ?? null,
             'tipo' => $reporte->Filtros['tipo'] ?? null,
+            'persona' => $reporte->Filtros['persona'] ?? null,
             'columnas' => $reporte->Columnas,
             'nombre' => $reporte->Nombre_Reporte,
             'folio' => $reporte->Folio_Reporte,
@@ -180,6 +191,7 @@ class ReporteRepository
                 $desde,
                 $hasta,
                 EstadoResguardo::tryFrom((string) ($parametros['estado'] ?? '')),
+                isset($parametros['persona']) ? (int) $parametros['persona'] : null,
             ),
         };
     }

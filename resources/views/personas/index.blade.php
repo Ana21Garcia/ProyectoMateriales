@@ -19,6 +19,7 @@
                         <th class="px-4 py-3">Área</th>
                         <th class="px-4 py-3">Roles</th>
                         <th class="px-4 py-3">Estatus</th>
+                        <th class="px-4 py-3 text-right">Acciones</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -44,20 +45,22 @@
                                     {{ $persona->Estatus ?? '—' }}
                                 @endif
                             </td>
+                            <td class="px-4 py-3">
+                                <div class="flex justify-end">
+                                    <x-boton-accion icono="resguardos" :href="route('resguardos.index', ['persona' => $persona->Id_Usuario])"
+                                                    :etiqueta="'Ver los resguardos de '.$persona->nombreCompleto()" />
+                                </div>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-4 py-12 text-center text-slate-500">No hay personas registradas.</td>
+                            <td colspan="6" class="px-4 py-12 text-center text-slate-500">No hay personas registradas.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
 
-        @if ($personas->hasPages())
-            <div class="border-t border-slate-200 px-4 py-3">
-                {{ $personas->links() }}
-            </div>
-        @endif
+        {{ $personas->links() }}
     </div>
 @endsection

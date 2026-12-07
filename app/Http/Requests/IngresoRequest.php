@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Models\FacturaMueble;
 use App\Models\Usuario;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\File;
 
 class IngresoRequest extends FormRequest
 {
@@ -30,6 +32,8 @@ class IngresoRequest extends FormRequest
             'precio' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'procedencia_ingreso' => ['nullable', 'string', 'max:120'],
             'factura_ingreso' => ['nullable', 'string', 'max:80'],
+            'facturas' => ['nullable', 'array', 'max:'.FacturaMueble::MAXIMO_POR_MUEBLE],
+            'facturas.*' => [File::types(FacturaMueble::EXTENSIONES)->max(FacturaMueble::PESO_MAXIMO_KB)],
         ];
     }
 
@@ -51,6 +55,10 @@ class IngresoRequest extends FormRequest
             'fecha_ingreso.before_or_equal' => 'La fecha de ingreso no puede ser posterior a hoy.',
             'precio.numeric' => 'El precio debe ser un número.',
             'precio.min' => 'El precio no puede ser negativo.',
+            'facturas.max' => 'Puedes subir como máximo '.FacturaMueble::MAXIMO_POR_MUEBLE.' archivos de la factura.',
+            'facturas.*.mimes' => 'La factura debe ser un PDF o una imagen (JPG, PNG, WEBP, GIF, BMP, TIFF, HEIC o AVIF).',
+            'facturas.*.max' => 'Cada archivo de la factura debe pesar como máximo '.(FacturaMueble::PESO_MAXIMO_KB / 1024).' MB.',
+            'facturas.*.uploaded' => 'No se pudo subir la factura. Revisa que pese menos de '.(FacturaMueble::PESO_MAXIMO_KB / 1024).' MB.',
         ];
     }
 }

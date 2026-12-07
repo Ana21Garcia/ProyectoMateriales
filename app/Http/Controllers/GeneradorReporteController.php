@@ -6,6 +6,7 @@ use App\Enums\ModuloReporte;
 use App\Enums\TipoMovimiento;
 use App\Http\Controllers\Concerns\GeneraArchivosDeReporte;
 use App\Http\Requests\GenerarReporteRequest;
+use App\Repositories\CatalogoRepository;
 use App\Repositories\ReporteRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,10 @@ class GeneradorReporteController extends Controller
 {
     use GeneraArchivosDeReporte;
 
-    public function __construct(private ReporteRepository $reportes) {}
+    public function __construct(
+        private ReporteRepository $reportes,
+        private CatalogoRepository $catalogo,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -32,13 +36,17 @@ class GeneradorReporteController extends Controller
 
         $modulo = ModuloReporte::tryFrom((string) $request->query('modulo')) ?? ModuloReporte::Movimientos;
 
+        // Desde Personas › Ver resguardos se llega con la persona elegida y todo su periodo.
+        $persona = $modulo === ModuloReporte::Resguardos ? $this->catalogo->usuario($request->integer('persona') ?: null) : null;
+
         return $this->vista(
             $guardado ? $this->reportes->parametrosDe($guardado) : [
                 'modulo' => $modulo->value,
-                'fecha_inicio' => now()->startOfMonth()->toDateString(),
-                'fecha_fin' => now()->toDateString(),
+                'fecha_inicio' => $persona ? null : now()->startOfMonth()->toDateString(),
+                'fecha_fin' => $persona ? null : now()->toDateString(),
                 'estado' => null,
                 'tipo' => null,
+                'persona' => $persona?->id_usuario,
                 'columnas' => $modulo->columnasPredeterminadas(),
                 'nombre' => null,
             ],
@@ -98,6 +106,7 @@ class GeneradorReporteController extends Controller
             'idGuardado' => $idGuardado,
             'modulos' => ModuloReporte::cases(),
             'tipos' => TipoMovimiento::cases(),
+            'personas' => $this->catalogo->usuarios(incluirInactivos: true),
             'guardados' => $this->reportes->guardados(),
             'siguienteFolio' => $this->reportes->siguienteFolio(),
         ]);

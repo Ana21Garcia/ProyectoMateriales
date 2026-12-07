@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  * @property ModuloReporte $Modulo
  * @property ?Carbon $Fecha_Inicio
  * @property ?Carbon $Fecha_Fin
- * @property array{estado?: ?string, tipo?: ?string}|null $Filtros
+ * @property array{estado?: ?string, tipo?: ?string, persona?: ?int}|null $Filtros
  * @property list<string> $Columnas
  * @property int $Id_Usuario
  */

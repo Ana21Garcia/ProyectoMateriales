@@ -116,7 +116,7 @@
             </div>
 
             <div>
-                <label for="factura_ingreso" class="form-label">Factura <span class="font-normal text-slate-500">(opcional)</span></label>
+                <label for="factura_ingreso" class="form-label">Número de factura <span class="font-normal text-slate-500">(opcional)</span></label>
                 <input type="text" id="factura_ingreso" name="factura_ingreso" maxlength="80"
                        value="{{ old('factura_ingreso') }}" placeholder="Ej. A-10234"
                        class="form-input @error('factura_ingreso') border-guinda @enderror">
@@ -124,7 +124,10 @@
             </div>
         </div>
 
-        <p class="text-xs text-slate-500">El ingreso queda pendiente de aprobación. Al aprobarlo, el mueble pasa al inventario en estado «Bueno».</p>
+        <x-zona-facturas etiqueta="Archivo de la factura o recibo" />
+        <p class="-mt-1 text-xs text-slate-500">Se guarda como factura de compra del mueble; también la verás en Muebles.</p>
+
+        <p class="text-xs text-slate-500">El ingreso queda pendiente de aprobación. Al aprobarlo, el mueble queda en estado «Bueno» y se registra en Inventario › Existencias.</p>
     </fieldset>
 </div>
 

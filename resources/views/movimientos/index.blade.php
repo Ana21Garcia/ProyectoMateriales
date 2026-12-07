@@ -87,5 +87,7 @@
                 </tbody>
             </table>
         </div>
+
+        {{ $movimientos->links() }}
     </div>
 @endsection

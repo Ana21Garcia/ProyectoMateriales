@@ -42,6 +42,7 @@ class GenerarReporteRequest extends FormRequest
             'fecha_fin' => ['nullable', 'date', 'after_or_equal:fecha_inicio'],
             'estado' => ['nullable', 'string'],
             'tipo' => ['nullable', Rule::enum(TipoMovimiento::class)],
+            'persona' => ['nullable', 'integer', Rule::exists('usuario', 'Id_Usuario')],
             'columnas' => ['required', 'array', 'min:1'],
             'columnas.*' => ['string', Rule::in(array_keys($modulo?->columnas() ?? []))],
             'nombre' => $this->routeIs('reportes.guardar')
@@ -78,6 +79,7 @@ class GenerarReporteRequest extends FormRequest
             'fecha_inicio.date' => 'La fecha de inicio no es válida.',
             'fecha_fin.date' => 'La fecha de fin no es válida.',
             'fecha_fin.after_or_equal' => 'La fecha de fin debe ser igual o posterior a la de inicio.',
+            'persona.exists' => 'La persona elegida no existe.',
             'columnas.required' => 'Marca al menos una columna para el reporte.',
             'columnas.min' => 'Marca al menos una columna para el reporte.',
             'columnas.*.in' => 'Una de las columnas elegidas no existe.',
@@ -88,7 +90,7 @@ class GenerarReporteRequest extends FormRequest
     }
 
     /**
-     * @return array{modulo: string, fecha_inicio: ?string, fecha_fin: ?string, estado: ?string, tipo: ?string, columnas: list<string>, nombre: ?string}
+     * @return array{modulo: string, fecha_inicio: ?string, fecha_fin: ?string, estado: ?string, tipo: ?string, persona: ?int, columnas: list<string>, nombre: ?string}
      */
     public function parametros(): array
     {
@@ -100,6 +102,7 @@ class GenerarReporteRequest extends FormRequest
             'fecha_fin' => $datos['fecha_fin'] ?? null,
             'estado' => $datos['estado'] ?? null,
             'tipo' => $datos['modulo'] === ModuloReporte::Movimientos->value ? ($datos['tipo'] ?? null) : null,
+            'persona' => $datos['modulo'] === ModuloReporte::Resguardos->value && filled($datos['persona'] ?? null) ? (int) $datos['persona'] : null,
             'columnas' => array_values($datos['columnas']),
             'nombre' => isset($datos['nombre']) ? trim($datos['nombre']) : null,
         ];

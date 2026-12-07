@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ActualizarPerfilRequest;
 use App\Http\Requests\CambiarContrasenaRequest;
 use App\Repositories\PerfilRepository;
 use Illuminate\Http\RedirectResponse;
@@ -14,9 +15,27 @@ class AjustesController extends Controller
 {
     public function __construct(private PerfilRepository $perfil) {}
 
+    /**
+     * Perfil: información de la cuenta, resumen, pendientes, comentarios y actividad.
+     */
     public function index(): View
     {
-        return view('ajustes.index');
+        return view('ajustes.index', $this->perfil->resumen());
+    }
+
+    /**
+     * Página aparte para editar foto, datos de inicio de sesión y contraseña.
+     */
+    public function editar(): View
+    {
+        return view('ajustes.editar');
+    }
+
+    public function actualizarPerfil(ActualizarPerfilRequest $request): RedirectResponse
+    {
+        $this->perfil->actualizarDatos($request->datos());
+
+        return redirect()->route('ajustes.editar')->with('status', 'Tus datos se actualizaron. Si cambiaste tu correo, úsalo la próxima vez que inicies sesión.');
     }
 
     public function verFoto(): StreamedResponse
@@ -35,24 +54,24 @@ class AjustesController extends Controller
             'foto.max' => 'La foto no debe pesar más de 2 MB.',
         ]);
 
-        $ruta = $request->file('foto')->store('fotos-perfil', $this->perfil->disco());
+        $ruta = $request->file('foto')->store($this->perfil->carpetaFotos(), $this->perfil->disco());
         $this->perfil->cambiarFoto($ruta);
 
-        return redirect()->route('ajustes.index')->with('status', 'Foto de perfil actualizada.');
+        return redirect()->route('ajustes.editar')->with('status', 'Foto de perfil actualizada.');
     }
 
     public function eliminarFoto(): RedirectResponse
     {
         $this->perfil->quitarFoto();
 
-        return redirect()->route('ajustes.index')->with('status', 'Foto de perfil eliminada.');
+        return redirect()->route('ajustes.editar')->with('status', 'Foto de perfil eliminada.');
     }
 
     public function actualizarContrasena(CambiarContrasenaRequest $request): RedirectResponse
     {
         $this->perfil->cambiarContrasena($request->validated('contrasena'));
 
-        return redirect()->route('ajustes.index')->with('status', 'Contraseña actualizada correctamente.');
+        return redirect()->route('ajustes.editar')->with('status', 'Contraseña actualizada correctamente.');
     }
 
     public function cerrarSesion(Request $request): RedirectResponse
@@ -62,11 +81,6 @@ class AjustesController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('sesion.cerrada');
-    }
-
-    public function sesionCerrada(): View
-    {
-        return view('ajustes.sesion-cerrada');
+        return redirect()->route('login');
     }
 }

@@ -21,8 +21,9 @@ use Illuminate\Notifications\Notifiable;
  * @property string $Contra_Usuario
  * @property ?string $Area_adscripcion
  * @property ?string $Estatus
+ * @property ?string $Foto_Usuario Ruta de la foto de perfil en el disco privado.
  */
-#[Fillable(['Nombre_Usuario', 'Correo_Usuario', 'APaterno_Usuario', 'AMaterno_Responsable', 'Contra_Usuario', 'Area_adscripcion', 'Estatus'])]
+#[Fillable(['Nombre_Usuario', 'Correo_Usuario', 'APaterno_Usuario', 'AMaterno_Responsable', 'Contra_Usuario', 'Area_adscripcion', 'Estatus', 'Foto_Usuario'])]
 #[Hidden(['Contra_Usuario'])]
 class Usuario extends Authenticatable
 {

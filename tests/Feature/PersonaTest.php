@@ -28,7 +28,6 @@ class PersonaTest extends TestCase
     {
         $this->get(route('personas.index'))->assertOk()->assertSee('María López Hernández');
         $this->get(route('personas.create'))->assertOk()->assertSee('Encargado de inventario');
-        $this->get(route('inventario.personas'))->assertOk()->assertSee('Jorge Ramírez Cruz');
     }
 
     public function test_registra_una_persona_con_sus_roles(): void
