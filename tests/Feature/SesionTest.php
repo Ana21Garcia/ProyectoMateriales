@@ -79,17 +79,17 @@ class SesionTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_el_menu_muestra_sus_opciones_y_las_pendientes_no_son_enlaces(): void
+    public function test_el_menu_muestra_sus_opciones(): void
     {
         $this->actingAs(Usuario::factory()->create());
 
-        $this->get(route('resguardos.index'))
+        $respuesta = $this->get(route('resguardos.index'))
             ->assertOk()
-            ->assertSeeInOrder(['Muebles', 'Movimientos', 'Resguardos', 'Inventario'])
-            ->assertSee('href="'.route('movimientos.index').'"', false)
-            ->assertSee('<span class="cursor-default rounded-lg px-4 py-2 text-sm font-semibold text-white/70 select-none" aria-disabled="true">', false)
-            ->assertDontSee('/muebles"', false)
-            ->assertDontSee('/inventario"', false);
+            ->assertSeeInOrder(['Movimientos', 'Resguardos', 'Ingresos', 'Áreas', 'Personas', 'Reportes', 'Inventario']);
+
+        foreach (['movimientos.index', 'resguardos.index', 'ingresos.index', 'areas.index', 'personas.index', 'reportes.index', 'inventario.muebles', 'inventario.personas'] as $ruta) {
+            $respuesta->assertSee('href="'.route($ruta).'"', false);
+        }
     }
 
     public function test_un_usuario_con_sesion_no_ve_el_formulario_de_acceso(): void

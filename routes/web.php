@@ -3,7 +3,10 @@
 use App\Http\Controllers\AjustesController;
 use App\Http\Controllers\AreaController;
 use App\Http\Controllers\GeneradorReporteController;
+use App\Http\Controllers\IngresoProductoController;
+use App\Http\Controllers\InventarioMuebleController;
 use App\Http\Controllers\MovimientoController;
+use App\Http\Controllers\PersonaController;
 use App\Http\Controllers\RecuperarContrasenaController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\ResguardoController;
@@ -61,6 +64,22 @@ Route::middleware(['auth', 'throttle:consultas'])->group(function () {
     Route::resource('areas', AreaController::class)
         ->except('show')
         ->whereNumber('area');
+
+    Route::patch('ingresos/{ingreso}/estado', [IngresoProductoController::class, 'cambiarEstado'])
+        ->whereNumber('ingreso')
+        ->name('ingresos.estado');
+
+    Route::resource('ingresos', IngresoProductoController::class)
+        ->only(['index', 'create', 'store', 'show'])
+        ->whereNumber('ingreso');
+
+    Route::resource('personas', PersonaController::class)
+        ->only(['index', 'create', 'store']);
+
+    Route::controller(InventarioMuebleController::class)->prefix('inventario')->name('inventario.')->group(function () {
+        Route::get('muebles', 'index')->name('muebles');
+        Route::get('personas', 'personas')->name('personas');
+    });
 
     Route::controller(AjustesController::class)->group(function () {
         Route::get('ajustes', 'index')->name('ajustes.index');

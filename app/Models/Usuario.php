@@ -87,4 +87,22 @@ class Usuario extends Authenticatable
     {
         return $this->hasMany(Resguardo::class, 'Id_Usuario', 'Id_Usuario');
     }
+
+    /**
+     * Roles asignados (la tabla rol guarda el Id_Usuario de cada asignación).
+     *
+     * @return HasMany<Rol, $this>
+     */
+    public function roles(): HasMany
+    {
+        return $this->hasMany(Rol::class, 'Id_Usuario', 'Id_Usuario');
+    }
+
+    /**
+     * @return HasMany<Ingreso, $this>
+     */
+    public function ingresos(): HasMany
+    {
+        return $this->hasMany(Ingreso::class, 'Id_Usuario', 'Id_Usuario');
+    }
 }

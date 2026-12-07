@@ -19,6 +19,13 @@ class Mueble extends Model
 {
     public const ESTADO_BAJA = 'Baja';
 
+    public const ESTADO_BUENO = 'Bueno';
+
+    /**
+     * Estado de un mueble recién ingresado mientras se aprueba su ingreso.
+     */
+    public const ESTADO_EN_REVISION = 'En revisión';
+
     protected $table = 'mueble';
 
     protected $primaryKey = 'Id_Mueble';
