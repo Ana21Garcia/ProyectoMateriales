@@ -1,17 +1,20 @@
 <!DOCTYPE html>
-<html lang="es">
+{{-- Tamaño de letra elegido en Ajustes de cuenta: todo el diseño usa rem, así que escala completo. --}}
+<html lang="es" style="font-size: {{ auth()->user()?->tamanoLetra()->porcentaje() ?? 100 }}%">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Inventario') · Recursos Materiales</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-itssmt.png') }}">
+    @include('partials.tema-inicial')
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col bg-fondo font-sans text-oscuro antialiased">
     @php
         $menu = [
+            ['ruta' => 'inicio', 'patron' => 'inicio', 'texto' => 'Inicio'],
             ['ruta' => 'muebles.index', 'patron' => 'muebles.*', 'texto' => 'Muebles'],
             ['ruta' => 'movimientos.index', 'patron' => 'movimientos.*', 'texto' => 'Movimientos'],
             ['ruta' => 'resguardos.index', 'patron' => 'resguardos.*', 'texto' => 'Resguardos'],
@@ -42,12 +45,22 @@
                             <div class="min-w-0 text-sm">
                                 <p class="truncate font-semibold">{{ $perfilActual->nombre_completo }}</p>
                                 <p class="truncate text-xs text-slate-500">{{ $perfilActual->correo_usuario }}</p>
+                                @php($rolActual = auth()->user()->rol())
+                                <span class="badge mt-1 {{ $rolActual->badgeClasses() }}">{{ $rolActual->label() }}</span>
                             </div>
                         </div>
                         <a href="{{ route('ajustes.index') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition hover:bg-slate-50">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 text-institucional" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
                             Ajustes de cuenta
                         </a>
+                        {{-- En modo claro ofrece «Modo oscuro» y en modo oscuro «Modo claro» --}}
+                        <button type="button" data-cambiar-tema="menu"
+                                class="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm font-medium transition hover:bg-slate-50">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 text-institucional dark:hidden" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden size-4 text-institucional dark:block" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg>
+                            <span class="dark:hidden">Modo oscuro</span>
+                            <span class="hidden dark:inline">Modo claro</span>
+                        </button>
                         <form method="POST" action="{{ route('cerrar-sesion') }}" class="border-t border-slate-100">
                             @csrf
                             <button type="submit" class="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm font-medium text-guinda transition hover:bg-guinda/5">
@@ -58,8 +71,10 @@
                     </div>
                 </details>
 
-                <a href="{{ route('movimientos.index') }}" class="flex items-center gap-3">
-                    <span class="flex size-10 items-center justify-center rounded-lg bg-lima font-bold text-oscuro">RM</span>
+                <a href="{{ route('inicio') }}" class="flex items-center gap-3">
+                    {{-- Versión del escudo con el centro transparente, para que tome el color de la barra. --}}
+                    <img src="{{ asset('images/logo-itssmt-barra.png') }}" alt="Instituto Tecnológico Superior de San Martín Texmelucan"
+                         width="44" height="44" class="size-11 shrink-0">
                     <span>
                         <span class="block text-xs font-semibold tracking-widest text-lima uppercase">Inventario</span>
                         <span class="block text-lg leading-tight font-bold">Recursos Materiales</span>
@@ -77,9 +92,12 @@
                        ])
                        @if (request()->routeIs($item['patron'])) aria-current="page" @endif>
                         {{ $item['texto'] }}
+                        @if ($item['ruta'] === 'personas.index' && $cuentasPorAprobar > 0)
+                            <span class="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-dorado px-1.5 text-xs font-bold text-white"
+                                  title="Cuentas por aprobar">{{ $cuentasPorAprobar }}<span class="sr-only"> cuentas por aprobar</span></span>
+                        @endif
                     </a>
                 @endforeach
-
             </nav>
         </div>
         <div class="h-1 bg-lima"></div>
@@ -97,10 +115,9 @@
             </div>
         </div>
 
+        {{-- Aviso de éxito: se muestra como SweetAlert (resources/js/app.js); el texto queda para lectores de pantalla. --}}
         @if (session('status'))
-            <div class="mb-6 rounded-lg border-l-4 border-lima bg-lima/20 px-4 py-3 text-sm font-medium text-oscuro" role="status">
-                {{ session('status') }}
-            </div>
+            <div class="sr-only" role="status" data-alerta-exito>{{ session('status') }}</div>
         @endif
 
         @if (session('error'))

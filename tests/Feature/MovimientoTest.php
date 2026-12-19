@@ -21,7 +21,7 @@ class MovimientoTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware(ValidateCsrfToken::class);
-        $this->actingAs(Usuario::factory()->create());
+        $this->actingAs(Usuario::factory()->administrador()->create());
     }
 
     public function test_las_vistas_de_movimientos_cargan(): void

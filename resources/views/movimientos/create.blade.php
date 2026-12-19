@@ -4,7 +4,7 @@
 @section('title', 'Nuevo movimiento')
 
 @section('content')
-    <form method="POST" action="{{ route('movimientos.store') }}">
+    <form method="POST" action="{{ route('movimientos.store') }}" data-confirmar="registrar" data-confirmar-titulo="¿Deseas guardar el movimiento?">
         @csrf
         @include('movimientos._form')
     </form>

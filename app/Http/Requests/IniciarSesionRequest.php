@@ -6,6 +6,7 @@ use App\Models\Usuario;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -64,11 +65,28 @@ class IniciarSesionRequest extends FormRequest
             RateLimiter::hit($this->claveDeIntentos());
 
             throw ValidationException::withMessages([
-                'correo' => 'El correo o la contraseña no son correctos.',
+                'correo' => $this->motivoSinAcceso($credenciales['Correo_Usuario'], $credenciales['password'])
+                    ?? 'El correo o la contraseña no son correctos.',
             ]);
         }
 
         RateLimiter::clear($this->claveDeIntentos());
+    }
+
+    /**
+     * Si la contraseña es correcta pero la cuenta no está activa (falta verificar el correo,
+     * espera aprobación o fue dada de baja), se explica el motivo. Con una contraseña
+     * incorrecta nunca se revela si el correo existe.
+     */
+    private function motivoSinAcceso(string $correo, string $contrasena): ?string
+    {
+        $usuario = Usuario::query()->where('Correo_Usuario', $correo)->first();
+
+        if (! $usuario || ! Hash::check($contrasena, $usuario->getAuthPassword())) {
+            return null;
+        }
+
+        return $usuario->estatusCuenta()?->motivoSinAcceso();
     }
 
     /**

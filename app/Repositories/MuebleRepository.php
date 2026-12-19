@@ -10,6 +10,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -150,6 +151,49 @@ class MuebleRepository
                 'Fecha_Subida' => now(),
             ]);
         }
+    }
+
+    /**
+     * Muebles elegidos para imprimir sus etiquetas QR, en el orden del código de inventario.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Mueble>
+     */
+    public function porIds(array $ids): Collection
+    {
+        return Mueble::query()
+            ->with('area.edificio')
+            ->whereIn('Id_Mueble', $ids)
+            ->orderBy('Codigo_Mueble')
+            ->get();
+    }
+
+    /**
+     * Busca facturas por el nombre con el que se guardó el archivo escaneado; también
+     * encuentra las del mueble por su código o nombre, o por el número de factura del ingreso.
+     * Cada palabra buscada debe aparecer en alguno de esos datos.
+     *
+     * @return LengthAwarePaginator<int, FacturaMueble>
+     */
+    public function buscarFacturas(?string $buscar = null, ?string $tipo = null): LengthAwarePaginator
+    {
+        $consulta = FacturaMueble::query()
+            ->with('mueble.area')
+            ->when($tipo === 'pdf', fn (Builder $consulta) => $consulta->where('Tipo_Mime', 'application/pdf'))
+            ->when($tipo === 'imagen', fn (Builder $consulta) => $consulta->where('Tipo_Mime', '!=', 'application/pdf'));
+
+        CatalogoRepository::buscarPorPalabras($consulta, $buscar, fn (Builder $condicion, string $patron) => $condicion
+            ->where('Nombre_Original', 'like', $patron)
+            ->orWhereHas('mueble', fn (Builder $mueble) => $mueble
+                ->where('Codigo_Mueble', 'like', $patron)
+                ->orWhere('Nombre_Mueble', 'like', $patron)
+                ->orWhereHas('ingresos', fn (Builder $ingreso) => $ingreso->where('Factura_Ingreso', 'like', $patron))));
+
+        return $consulta
+            ->latest('Fecha_Subida')
+            ->latest('Id_Factura')
+            ->paginate(config('app.por_pagina'))
+            ->withQueryString();
     }
 
     public function facturaOrFail(int $idMueble, int $idFactura): FacturaMueble

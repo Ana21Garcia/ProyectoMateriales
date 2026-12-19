@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['Nombre_Rol', 'Estado_Rol', 'Id_Usuario'])]
 class Rol extends Model
 {
+    public const ACTIVO = 'Activo';
+
     protected $table = 'rol';
 
     protected $primaryKey = 'Id_Rol';

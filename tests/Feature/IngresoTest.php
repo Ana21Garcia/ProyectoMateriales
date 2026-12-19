@@ -24,7 +24,7 @@ class IngresoTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware(ValidateCsrfToken::class);
-        $this->actingAs(Usuario::factory()->create());
+        $this->actingAs(Usuario::factory()->administrador()->create());
     }
 
     /**

@@ -3,13 +3,17 @@
 use App\Http\Controllers\AjustesController;
 use App\Http\Controllers\AreaController;
 use App\Http\Controllers\AyudaController;
+use App\Http\Controllers\EtiquetaQrController;
+use App\Http\Controllers\FacturaController;
 use App\Http\Controllers\GeneradorReporteController;
 use App\Http\Controllers\IngresoProductoController;
+use App\Http\Controllers\InicioController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\MovimientoController;
 use App\Http\Controllers\MuebleController;
 use App\Http\Controllers\PersonaController;
 use App\Http\Controllers\RecuperarContrasenaController;
+use App\Http\Controllers\RegistroCuentaController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\ResguardoController;
 use App\Http\Controllers\SesionController;
@@ -25,10 +29,20 @@ Route::middleware('guest')->group(function () {
         Route::get('restablecer-contrasena', 'mostrarRestablecer')->name('password.reset');
         Route::post('restablecer-contrasena', 'restablecer')->middleware('throttle:10,1')->name('password.update');
     });
+
+    // «Crear cuenta»: correo institucional → código por correo → aprobación del administrador.
+    Route::controller(RegistroCuentaController::class)->prefix('crear-cuenta')->name('registro.')->group(function () {
+        Route::get('/', 'create')->name('create');
+        Route::post('/', 'store')->middleware('throttle:6,1')->name('store');
+        Route::get('verificar', 'mostrarVerificacion')->name('verificar');
+        Route::post('verificar', 'verificar')->middleware('throttle:10,1')->name('verificar.store');
+        Route::post('reenviar', 'reenviar')->middleware('throttle:6,1')->name('reenviar');
+    });
 });
 
 Route::middleware(['auth', 'throttle:consultas'])->group(function () {
-    Route::redirect('/', '/movimientos');
+    Route::redirect('/', '/inicio');
+    Route::get('inicio', [InicioController::class, 'index'])->name('inicio');
 
     Route::controller(GeneradorReporteController::class)->prefix('reportes')->name('reportes.')->group(function () {
         Route::get('/', 'index')->name('index');
@@ -36,7 +50,7 @@ Route::middleware(['auth', 'throttle:consultas'])->group(function () {
         Route::post('descargar', 'descargar')->name('descargar');
         Route::post('guardados', 'guardar')->name('guardar');
         Route::get('guardados/{reporte}/{formato}', 'descargarGuardado')
-            ->whereNumber('reporte')->whereIn('formato', ['pdf', 'xlsx'])->name('guardado.descargar');
+            ->whereNumber('reporte')->whereIn('formato', GeneradorReporteController::FORMATOS)->name('guardado.descargar');
         Route::delete('guardados/{reporte}', 'eliminar')->whereNumber('reporte')->name('guardado.eliminar');
     });
 
@@ -76,6 +90,23 @@ Route::middleware(['auth', 'throttle:consultas'])->group(function () {
     Route::resource('personas', PersonaController::class)
         ->only(['index', 'create', 'store']);
 
+    // Solo administradores: rol, aprobación de cuentas nuevas, baja y reactivación.
+    Route::controller(PersonaController::class)->prefix('personas/{persona}')->name('personas.')
+        ->whereNumber('persona')
+        ->group(function () {
+            Route::patch('rol', 'actualizarRol')->name('rol');
+            Route::patch('aprobar', 'aprobar')->name('aprobar');
+            Route::delete('rechazar', 'rechazar')->name('rechazar');
+            Route::patch('baja', 'darDeBaja')->name('baja');
+            Route::patch('reactivar', 'reactivar')->name('reactivar');
+        });
+
+    // Etiquetas QR para pegar en los muebles y buscador de facturas escaneadas.
+    Route::get('muebles/etiquetas', [EtiquetaQrController::class, 'index'])->name('muebles.etiquetas');
+    Route::get('muebles/etiquetas/pdf', [EtiquetaQrController::class, 'pdf'])->name('muebles.etiquetas.pdf');
+    Route::get('muebles/{mueble}/qr', [EtiquetaQrController::class, 'show'])->whereNumber('mueble')->name('muebles.qr');
+    Route::get('muebles/facturas', [FacturaController::class, 'index'])->name('muebles.facturas.index');
+
     Route::resource('muebles', MuebleController::class)
         ->whereNumber('mueble');
 
@@ -101,6 +132,7 @@ Route::middleware(['auth', 'throttle:consultas'])->group(function () {
         Route::post('ajustes/foto', 'actualizarFoto')->name('ajustes.foto');
         Route::delete('ajustes/foto', 'eliminarFoto')->name('ajustes.foto.eliminar');
         Route::put('ajustes/contrasena', 'actualizarContrasena')->name('ajustes.contrasena');
+        Route::put('ajustes/tamano-letra', 'actualizarTamanoLetra')->name('ajustes.tamano-letra');
         Route::post('cerrar-sesion', 'cerrarSesion')->name('cerrar-sesion');
     });
 });

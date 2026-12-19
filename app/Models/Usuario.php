@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\EstatusCuenta;
+use App\Enums\RolUsuario;
+use App\Enums\TamanoLetra;
 use Database\Factories\UsuarioFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -22,8 +25,9 @@ use Illuminate\Notifications\Notifiable;
  * @property ?string $Area_adscripcion
  * @property ?string $Estatus
  * @property ?string $Foto_Usuario Ruta de la foto de perfil en el disco privado.
+ * @property ?TamanoLetra $Tamano_Letra Tamaño de letra elegido en «Ajustes de cuenta».
  */
-#[Fillable(['Nombre_Usuario', 'Correo_Usuario', 'APaterno_Usuario', 'AMaterno_Responsable', 'Contra_Usuario', 'Area_adscripcion', 'Estatus', 'Foto_Usuario'])]
+#[Fillable(['Nombre_Usuario', 'Correo_Usuario', 'APaterno_Usuario', 'AMaterno_Responsable', 'Contra_Usuario', 'Area_adscripcion', 'Estatus', 'Foto_Usuario', 'Tamano_Letra'])]
 #[Hidden(['Contra_Usuario'])]
 class Usuario extends Authenticatable
 {
@@ -55,7 +59,21 @@ class Usuario extends Authenticatable
     {
         return [
             'Contra_Usuario' => 'hashed',
+            'Tamano_Letra' => TamanoLetra::class,
         ];
+    }
+
+    /**
+     * Situación de la cuenta: por verificar el correo, por aprobar, activa o dada de baja.
+     */
+    public function estatusCuenta(): ?EstatusCuenta
+    {
+        return EstatusCuenta::tryFrom((string) $this->Estatus);
+    }
+
+    public function tamanoLetra(): TamanoLetra
+    {
+        return $this->Tamano_Letra ?? TamanoLetra::Mediana;
     }
 
     public function nombreCompleto(): string
@@ -97,6 +115,23 @@ class Usuario extends Authenticatable
     public function roles(): HasMany
     {
         return $this->hasMany(Rol::class, 'Id_Usuario', 'Id_Usuario');
+    }
+
+    /**
+     * Rol con el que trabaja: administrador si tiene ese rol activo; si no, resguardante.
+     */
+    public function rol(): RolUsuario
+    {
+        $esAdministrador = $this->roles->contains(
+            fn (Rol $rol) => $rol->Nombre_Rol === RolUsuario::Administrador->value && $rol->Estado_Rol === Rol::ACTIVO
+        );
+
+        return $esAdministrador ? RolUsuario::Administrador : RolUsuario::Resguardante;
+    }
+
+    public function esAdministrador(): bool
+    {
+        return $this->rol() === RolUsuario::Administrador;
     }
 
     /**

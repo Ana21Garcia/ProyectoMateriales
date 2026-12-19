@@ -4,7 +4,7 @@
 @section('title', "Editar {$mueble->Nombre_Mueble}")
 
 @section('content')
-    <form method="POST" action="{{ route('muebles.update', $mueble->Id_Mueble) }}" class="max-w-3xl" enctype="multipart/form-data">
+    <form method="POST" action="{{ route('muebles.update', $mueble->Id_Mueble) }}" class="max-w-3xl" enctype="multipart/form-data" data-confirmar="guardar">
         @csrf
         @method('PUT')
         @include('muebles._form')

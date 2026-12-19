@@ -37,7 +37,7 @@ class SesionTest extends TestCase
         $this->post(route('login.store'), [
             'correo' => 'ANA@itssmt.edu.mx',
             'contrasena' => 'password',
-        ])->assertRedirect(route('movimientos.index'));
+        ])->assertRedirect(route('inicio'));
 
         $this->assertAuthenticatedAs($usuario);
     }
@@ -96,7 +96,7 @@ class SesionTest extends TestCase
     {
         $this->actingAs(Usuario::factory()->create());
 
-        $this->get(route('login'))->assertRedirect(route('movimientos.index'));
+        $this->get(route('login'))->assertRedirect(route('inicio'));
     }
 
     public function test_cerrar_sesion(): void

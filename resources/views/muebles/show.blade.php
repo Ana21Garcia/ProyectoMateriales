@@ -82,6 +82,20 @@
 
         <div class="space-y-6">
             <div class="card p-6">
+                <h2 class="mb-1 text-lg font-bold">Etiqueta QR</h2>
+                <p class="mb-4 text-sm text-slate-500">Imprímela y pégala en el mueble: al escanearla se abre esta ficha.</p>
+                <div class="flex items-center gap-4">
+                    {{-- SVG generado en el servidor por CodigoQrRepository; fondo blanco también en modo oscuro para que se lea. --}}
+                    <div class="shrink-0 rounded-lg bg-papel p-2 ring-1 ring-slate-200 [&_svg]:size-32" role="img" aria-label="Código QR de {{ $mueble->Codigo_Mueble }}">{!! $codigoQr !!}</div>
+                    <div class="flex flex-col gap-2">
+                        <a href="{{ route('muebles.etiquetas', ['ids' => [$mueble->Id_Mueble]]) }}" class="btn btn-primary">Imprimir etiqueta</a>
+                        <a href="{{ route('muebles.etiquetas.pdf', ['ids' => [$mueble->Id_Mueble]]) }}" class="btn btn-secondary">Descargar etiqueta en PDF</a>
+                        <a href="{{ route('muebles.qr', $mueble->Id_Mueble) }}" class="btn btn-secondary">Descargar QR</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card p-6">
                 <h2 class="mb-4 text-lg font-bold">Inventario</h2>
                 @if ($inventario)
                     <dl class="space-y-3 text-sm">

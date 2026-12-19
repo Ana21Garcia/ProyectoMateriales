@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Enums\EstadoMovimiento;
 use App\Enums\TipoMovimiento;
+use App\Http\Requests\CambiarEstadoMovimientoRequest;
 use App\Http\Requests\MovimientoRequest;
 use App\Repositories\CatalogoRepository;
 use App\Repositories\MovimientoRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class MovimientoController extends Controller
@@ -86,19 +86,14 @@ class MovimientoController extends Controller
     /**
      * Valida un movimiento en curso: lo completa, lo rechaza o da de baja el mueble.
      */
-    public function cambiarEstado(Request $request, int $movimiento): RedirectResponse
+    public function cambiarEstado(CambiarEstadoMovimientoRequest $request, int $movimiento): RedirectResponse
     {
-        $validated = $request->validate([
-            'estado_mov' => ['required', Rule::enum(EstadoMovimiento::class)->except([EstadoMovimiento::EnCurso])],
-            'observaciones' => ['nullable', 'string', 'max:500'],
-        ]);
-
         if ($this->movimientos->findOrFail($movimiento)->estado_mov->esFinal()) {
             return back()->with('error', 'Este movimiento ya fue cerrado.');
         }
 
-        $estado = EstadoMovimiento::from($validated['estado_mov']);
-        $this->movimientos->cambiarEstado($movimiento, $estado, $validated['observaciones'] ?? null);
+        $estado = $request->estado();
+        $this->movimientos->cambiarEstado($movimiento, $estado, $request->validated('observaciones'));
 
         return redirect()
             ->route('movimientos.show', $movimiento)

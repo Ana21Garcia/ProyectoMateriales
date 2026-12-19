@@ -1,4 +1,5 @@
 import Swal from 'sweetalert2';
+import { temaActual } from './tema';
 
 /**
  * Ventana de confirmación con el estilo institucional.
@@ -16,6 +17,7 @@ export async function confirmar({ icono, titulo, texto = '', boton, clase, enfoc
     const contenido = texto instanceof HTMLElement ? { html: texto } : { text: texto };
 
     const resultado = await Swal.fire({
+        theme: temaActual() === 'oscuro' ? 'dark' : 'light',
         icon: icono,
         title: titulo,
         ...contenido,
@@ -36,4 +38,28 @@ export async function confirmar({ icono, titulo, texto = '', boton, clase, enfoc
     });
 
     return resultado.isConfirmed;
+}
+
+/**
+ * Aviso de que la acción se guardó correctamente.
+ *
+ * @param {string} texto  Mensaje del sistema (texto plano).
+ */
+export function avisarExito(texto) {
+    return Swal.fire({
+        theme: temaActual() === 'oscuro' ? 'dark' : 'light',
+        icon: 'success',
+        title: '¡Listo!',
+        text: texto,
+        confirmButtonText: 'Aceptar',
+        timer: 4000,
+        timerProgressBar: true,
+        buttonsStyling: false,
+        customClass: {
+            popup: 'font-sans rounded-xl',
+            title: 'text-oscuro',
+            htmlContainer: 'text-slate-600',
+            confirmButton: 'btn btn-primary',
+        },
+    });
 }

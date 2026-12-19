@@ -26,7 +26,8 @@
                 </div>
             </div>
 
-            <form method="POST" action="{{ route('ajustes.foto') }}" enctype="multipart/form-data" class="mt-6 space-y-3">
+            <form method="POST" action="{{ route('ajustes.foto') }}" enctype="multipart/form-data" class="mt-6 space-y-3"
+                  data-confirmar="guardar" data-confirmar-titulo="¿Deseas guardar tu nueva foto de perfil?" data-confirmar-texto="">
                 @csrf
                 <label for="foto" class="btn btn-secondary w-full cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
@@ -54,7 +55,7 @@
             <h2 id="titulo-datos" class="text-lg font-bold">Datos de la cuenta</h2>
             <p class="mt-1 text-sm text-slate-500">Tu nombre aparece en el menú y en los reportes; con el correo inicias sesión.</p>
 
-            <form method="POST" action="{{ route('ajustes.perfil') }}" class="mt-6 space-y-5">
+            <form method="POST" action="{{ route('ajustes.perfil') }}" class="mt-6 space-y-5" data-confirmar="guardar">
                 @csrf
                 @method('PUT')
 
@@ -112,7 +113,8 @@
             <h2 id="titulo-contrasena" class="text-lg font-bold">Cambiar contraseña</h2>
             <p class="mt-1 text-sm text-slate-500">Mínimo 8 caracteres, con al menos una mayúscula, un número y un carácter especial.</p>
 
-            <form method="POST" action="{{ route('ajustes.contrasena') }}" id="form-contrasena" class="mt-6 max-w-xl space-y-5">
+            <form method="POST" action="{{ route('ajustes.contrasena') }}" id="form-contrasena" class="mt-6 max-w-xl space-y-5"
+                  data-confirmar="guardar" data-confirmar-titulo="¿Deseas cambiar tu contraseña?" data-confirmar-texto="La próxima vez inicia sesión con la contraseña nueva.">
                 @csrf
                 @method('PUT')
 
@@ -141,6 +143,37 @@
 
                 <div class="flex justify-end">
                     <button type="submit" class="btn btn-primary">Cambiar contraseña</button>
+                </div>
+            </form>
+        </section>
+
+        {{-- Tamaño de letra --}}
+        <section class="card p-6 lg:col-span-5" aria-labelledby="titulo-letra">
+            <h2 id="titulo-letra" class="text-lg font-bold">Tamaño de letra</h2>
+            <p class="mt-1 text-sm text-slate-500">Agranda o reduce los textos de todo el sistema. Al elegir una opción ves cómo queda; guárdala para conservarla en cualquier computadora donde inicies sesión.</p>
+
+            <form method="POST" action="{{ route('ajustes.tamano-letra') }}" class="mt-5"
+                  data-confirmar="guardar" data-confirmar-titulo="¿Deseas guardar el tamaño de letra?" data-confirmar-texto="">
+                @csrf
+                @method('PUT')
+                <fieldset>
+                    <legend class="sr-only">Elige el tamaño de letra</legend>
+                    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        @foreach (\App\Enums\TamanoLetra::cases() as $tamano)
+                            <label class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-slate-300 p-4 text-center transition duration-150 hover:border-institucional has-checked:border-institucional has-checked:bg-institucional/10 has-focus-visible:ring-2 has-focus-visible:ring-institucional motion-reduce:transition-none">
+                                <input type="radio" name="tamano_letra" value="{{ $tamano->value }}" class="sr-only" data-tamano-letra="{{ $tamano->porcentaje() }}"
+                                       @checked(old('tamano_letra', auth()->user()->tamanoLetra()->value) === $tamano->value)>
+                                {{-- Muestra fija en px para comparar los tamaños sin que cambie al elegir. --}}
+                                <span class="font-bold leading-none" style="font-size: {{ round(16 * $tamano->porcentaje() / 100 * 1.5) }}px" aria-hidden="true">Aa</span>
+                                <span class="text-sm font-semibold">{{ $tamano->label() }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
+                @error('tamano_letra') <p class="form-error" role="alert">{{ $message }}</p> @enderror
+
+                <div class="mt-4 flex justify-end">
+                    <button type="submit" class="btn btn-primary">Guardar tamaño de letra</button>
                 </div>
             </form>
         </section>
@@ -205,6 +238,13 @@
                     const visible = campo.type === 'text';
                     campo.type = visible ? 'password' : 'text';
                     boton.setAttribute('aria-label', visible ? 'Mostrar contraseña' : 'Ocultar contraseña');
+                });
+            });
+
+            // Vista previa del tamaño de letra (se guarda al enviar el formulario).
+            document.querySelectorAll('[data-tamano-letra]').forEach((opcion) => {
+                opcion.addEventListener('change', () => {
+                    document.documentElement.style.fontSize = `${opcion.dataset.tamanoLetra}%`;
                 });
             });
 

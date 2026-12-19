@@ -6,6 +6,10 @@ use App\Enums\RolUsuario;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * Alta de una persona. Solo el administrador elige su rol; si la registra
+ * un resguardante, la persona queda como resguardante.
+ */
 class PersonaRequest extends FormRequest
 {
     public function authorize(): bool
@@ -31,8 +35,9 @@ class PersonaRequest extends FormRequest
             'amaterno_responsable' => ['nullable', 'string', 'max:80'],
             'correo_usuario' => ['required', 'email', 'max:120', Rule::unique('usuario', 'Correo_Usuario')],
             'area_adscripcion' => ['nullable', 'string', 'max:120'],
-            'roles' => ['required', 'array', 'min:1'],
-            'roles.*' => [Rule::enum(RolUsuario::class)],
+            'rol' => $this->puedeElegirRol()
+                ? ['required', Rule::enum(RolUsuario::class)]
+                : ['prohibited'],
         ];
     }
 
@@ -47,8 +52,24 @@ class PersonaRequest extends FormRequest
             'correo_usuario.required' => 'Escribe el correo institucional.',
             'correo_usuario.email' => 'Escribe un correo válido.',
             'correo_usuario.unique' => 'Ya hay una persona registrada con ese correo.',
-            'roles.required' => 'Selecciona al menos un rol.',
-            'roles.*.enum' => 'Uno de los roles seleccionados no es válido.',
+            'rol.required' => 'Selecciona el rol de la persona.',
+            'rol.enum' => 'El rol seleccionado no es válido.',
+            'rol.prohibited' => 'Solo un administrador puede elegir el rol. La persona se registrará como resguardante.',
         ];
+    }
+
+    /**
+     * Rol con el que se registra la persona.
+     */
+    public function rol(): RolUsuario
+    {
+        return $this->puedeElegirRol()
+            ? RolUsuario::from($this->validated('rol'))
+            : RolUsuario::Resguardante;
+    }
+
+    private function puedeElegirRol(): bool
+    {
+        return (bool) $this->user()?->can('administrar-roles');
     }
 }

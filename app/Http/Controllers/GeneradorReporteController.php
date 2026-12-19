@@ -23,6 +23,11 @@ class GeneradorReporteController extends Controller
 {
     use GeneraArchivosDeReporte;
 
+    /**
+     * Formatos de descarga: PDF y Excel.
+     */
+    public const FORMATOS = ['pdf', 'xlsx'];
+
     public function __construct(
         private ReporteRepository $reportes,
         private CatalogoRepository $catalogo,
@@ -64,10 +69,9 @@ class GeneradorReporteController extends Controller
 
     public function descargar(GenerarReporteRequest $request): Response|StreamedResponse
     {
-        $formato = $request->validate(['formato' => ['required', Rule::in(['pdf', 'xlsx'])]])['formato'];
-        $reporte = $this->reportes->armar($request->parametros());
+        $formato = $request->validate(['formato' => ['required', Rule::in(self::FORMATOS)]])['formato'];
 
-        return $formato === 'xlsx' ? $this->descargarExcel($reporte) : $this->descargarPdfTabular($reporte);
+        return $this->descargarEn($formato, $this->reportes->armar($request->parametros()));
     }
 
     public function guardar(GenerarReporteRequest $request): RedirectResponse
@@ -81,9 +85,18 @@ class GeneradorReporteController extends Controller
 
     public function descargarGuardado(int $reporte, string $formato): Response|StreamedResponse
     {
-        $datos = $this->reportes->armar($this->reportes->parametrosDe($this->reportes->guardadoOrFail($reporte)));
+        return $this->descargarEn($formato, $this->reportes->armar($this->reportes->parametrosDe($this->reportes->guardadoOrFail($reporte))));
+    }
 
-        return $formato === 'xlsx' ? $this->descargarExcel($datos) : $this->descargarPdfTabular($datos);
+    /**
+     * @param  array{titulo: string, periodo: string, encabezados: list<string>, filas: list<list<string>>, total: int, folio?: ?string}  $reporte
+     */
+    private function descargarEn(string $formato, array $reporte): Response|StreamedResponse
+    {
+        return match ($formato) {
+            'xlsx' => $this->descargarExcel($reporte),
+            default => $this->descargarPdfTabular($reporte),
+        };
     }
 
     public function eliminar(int $reporte): RedirectResponse

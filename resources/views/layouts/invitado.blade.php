@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') · Recursos Materiales</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-itssmt.png') }}">
+    @include('partials.tema-inicial')
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -13,8 +14,10 @@
 
     <main class="flex flex-1 items-center justify-center px-4 py-10">
         <div class="w-full max-w-md">
-            <div class="mb-6 flex items-center justify-center gap-3">
-                <span class="flex size-12 items-center justify-center rounded-xl bg-oscuro text-lg font-bold text-lima">RM</span>
+            <div class="mb-6 flex flex-col items-center gap-3 text-center">
+                {{-- Fondo blanco para que el escudo se vea igual en modo claro y oscuro. --}}
+                <img src="{{ asset('images/logo-itssmt.png') }}" alt="Instituto Tecnológico Superior de San Martín Texmelucan"
+                     width="112" height="112" class="size-28 rounded-full bg-papel p-1 shadow-sm">
                 <span>
                     <span class="block text-xs font-semibold tracking-widest text-institucional uppercase">Inventario</span>
                     <span class="block text-xl leading-tight font-bold">Recursos Materiales</span>

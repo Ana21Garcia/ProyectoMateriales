@@ -2,10 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\Usuario;
 use App\Repositories\PerfilRepository;
+use App\Repositories\PersonaRepository;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -30,6 +33,16 @@ class AppServiceProvider extends ServiceProvider
             $view->with('perfilActual', app(PerfilRepository::class)->actual());
         });
 
+        // Aviso en el menú para los administradores: cuentas nuevas que esperan su aprobación.
+        View::composer('layouts.app', function ($view) {
+            $view->with('cuentasPorAprobar', Gate::allows('administrar-roles') ? app(PersonaRepository::class)->totalPorAprobar() : 0);
+        });
+
+        // Solo el administrador valida (movimientos, bajas e ingresos) y cambia los roles de las personas;
+        // el resguardante registra y su trabajo queda pendiente hasta que un administrador lo revisa.
+        Gate::define('validar', fn (Usuario $usuario) => $usuario->rol()->puedeValidar());
+        Gate::define('administrar-roles', fn (Usuario $usuario) => $usuario->esAdministrador());
+
         // Paginación en español con la paleta institucional para todos los listados.
         Paginator::defaultView('partials.paginacion');
 
@@ -37,5 +50,15 @@ class AppServiceProvider extends ServiceProvider
         // intenten descargar toda la información de golpe.
         RateLimiter::for('consultas', fn (Request $request) => Limit::perMinute(120)
             ->by($request->user()?->getAuthIdentifier() ?: $request->ip()));
+
+        // API local: las lecturas tienen el mismo límite que las páginas (120 por minuto) y las
+        // escrituras uno menor (30), para frenar programas que intenten llenar la base de datos.
+        RateLimiter::for('api', function (Request $request) {
+            $clave = $request->user()?->getAuthIdentifier() ?: $request->ip();
+
+            return $request->isMethodSafe()
+                ? Limit::perMinute(120)->by("api-lectura:{$clave}")
+                : Limit::perMinute(30)->by("api-escritura:{$clave}");
+        });
     }
 }

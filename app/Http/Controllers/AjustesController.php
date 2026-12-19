@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ActualizarPerfilRequest;
 use App\Http\Requests\CambiarContrasenaRequest;
+use App\Http\Requests\FotoPerfilRequest;
+use App\Http\Requests\TamanoLetraRequest;
 use App\Repositories\PerfilRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,17 +45,8 @@ class AjustesController extends Controller
         return $this->perfil->respuestaFoto() ?? abort(404);
     }
 
-    public function actualizarFoto(Request $request): RedirectResponse
+    public function actualizarFoto(FotoPerfilRequest $request): RedirectResponse
     {
-        $request->validateWithBag('foto', [
-            'foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ], [
-            'foto.required' => 'Selecciona una imagen.',
-            'foto.image' => 'El archivo debe ser una imagen.',
-            'foto.mimes' => 'La foto debe ser JPG, PNG o WEBP.',
-            'foto.max' => 'La foto no debe pesar más de 2 MB.',
-        ]);
-
         $ruta = $request->file('foto')->store($this->perfil->carpetaFotos(), $this->perfil->disco());
         $this->perfil->cambiarFoto($ruta);
 
@@ -72,6 +65,16 @@ class AjustesController extends Controller
         $this->perfil->cambiarContrasena($request->validated('contrasena'));
 
         return redirect()->route('ajustes.editar')->with('status', 'Contraseña actualizada correctamente.');
+    }
+
+    /**
+     * Tamaño de letra de todo el sistema para esta persona (se guarda en su cuenta).
+     */
+    public function actualizarTamanoLetra(TamanoLetraRequest $request): RedirectResponse
+    {
+        $this->perfil->cambiarTamanoLetra($request->tamano());
+
+        return redirect()->route('ajustes.editar')->with('status', "Tamaño de letra: {$request->tamano()->label()}.");
     }
 
     public function cerrarSesion(Request $request): RedirectResponse

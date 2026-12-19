@@ -42,7 +42,7 @@
 
 @if ($action)
     <form method="POST" action="{{ $action }}" class="inline-flex"
-          @if ($confirmar) data-confirmar="eliminar" data-confirmar-titulo="{{ $confirmar }}" @endif>
+          data-confirmar="eliminar" data-confirmar-titulo="{{ $confirmar ?? '¿Estás seguro de eliminar la información?' }}">
         @csrf
         @method('DELETE')
         <button type="submit" class="{{ $clases }}" title="{{ $etiqueta }}" aria-label="{{ $etiqueta }}">

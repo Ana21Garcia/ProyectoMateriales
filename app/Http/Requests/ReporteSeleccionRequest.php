@@ -39,7 +39,7 @@ class ReporteSeleccionRequest extends FormRequest
     }
 
     /**
-     * Formato pedido: "pdf" (predeterminado) o "xlsx".
+     * Formato pedido: "pdf" (predeterminado) o "xlsx" (Excel).
      */
     public function formato(): string
     {

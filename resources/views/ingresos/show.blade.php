@@ -115,12 +115,20 @@
                 </dl>
             </div>
 
-            @unless ($ingreso->Estatus?->esFinal())
+            @if (! $ingreso->Estatus?->esFinal() && auth()->user()->cannot('validar'))
+                <div class="card border-l-4 border-dorado p-6" role="status">
+                    <h2 class="mb-2 text-lg font-bold">Pendiente de autorización</h2>
+                    <p class="text-sm text-slate-600">Un administrador debe aprobar o rechazar este ingreso. Mientras tanto, el mueble no aparece como disponible en el inventario.</p>
+                </div>
+            @endif
+
+            @unless ($ingreso->Estatus?->esFinal() || auth()->user()->cannot('validar'))
                 <div class="card p-6">
                     <h2 class="mb-2 text-lg font-bold">Revisión</h2>
                     <p class="mb-4 text-sm text-slate-500">Al aprobarlo, el mueble queda disponible en el inventario. Al rechazarlo, se marca como baja.</p>
                     <div class="flex flex-wrap gap-2">
-                        <form method="POST" action="{{ route('ingresos.estado', $ingreso->Id_Ingreso) }}">
+                        <form method="POST" action="{{ route('ingresos.estado', $ingreso->Id_Ingreso) }}"
+                              data-confirmar="guardar" data-confirmar-boton="Sí, aprobar" data-confirmar-titulo="¿Estás seguro de aprobar este ingreso?" data-confirmar-texto="El mueble quedará disponible en el inventario.">
                             @csrf
                             @method('PATCH')
                             <input type="hidden" name="estado" value="{{ EstadoIngreso::Aprobado->value }}">

@@ -6,6 +6,7 @@ use App\Enums\EstadoMueble;
 use App\Http\Requests\MuebleRequest;
 use App\Models\FacturaMueble;
 use App\Repositories\CatalogoRepository;
+use App\Repositories\CodigoQrRepository;
 use App\Repositories\MuebleRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,13 +44,14 @@ class MuebleController extends Controller
             ->with('status', "Mueble «{$mueble->Nombre_Mueble}» registrado. Ya aparece en el inventario.");
     }
 
-    public function show(int $mueble): View
+    public function show(int $mueble, CodigoQrRepository $qr): View
     {
         $registro = $this->muebles->findOrFail($mueble);
 
         return view('muebles.show', [
             'mueble' => $registro,
             'puedeEliminarse' => ! $this->muebles->tieneHistorial($registro),
+            'codigoQr' => $qr->svgDe($registro, 160),
         ]);
     }
 

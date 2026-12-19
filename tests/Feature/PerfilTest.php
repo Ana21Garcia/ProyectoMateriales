@@ -106,7 +106,7 @@ class PerfilTest extends TestCase
         // Con el correo nuevo se inicia sesión.
         auth()->logout();
         $this->post(route('login.store'), ['correo' => 'mlopez@itssmt.edu.mx', 'contrasena' => 'materiales2026'])
-            ->assertRedirect(route('movimientos.index'));
+            ->assertRedirect(route('inicio'));
         $this->assertAuthenticatedAs($this->maria->fresh());
     }
 

@@ -18,6 +18,6 @@ class SesionController extends Controller
         $request->autenticar();
         $request->session()->regenerate();
 
-        return redirect()->intended(route('movimientos.index'));
+        return redirect()->intended(route('inicio'));
     }
 }

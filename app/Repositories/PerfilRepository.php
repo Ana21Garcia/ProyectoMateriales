@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Enums\EstadoIngreso;
 use App\Enums\EstadoMovimiento;
 use App\Enums\EstadoResguardo;
+use App\Enums\TamanoLetra;
 use App\Models\Ingreso;
 use App\Models\Movimiento;
 use App\Models\Mueble;
@@ -126,6 +127,11 @@ class PerfilRepository
     public function cambiarContrasena(string $nueva): void
     {
         $this->cuenta()->update(['Contra_Usuario' => $nueva]);
+    }
+
+    public function cambiarTamanoLetra(TamanoLetra $tamano): void
+    {
+        $this->cuenta()->update(['Tamano_Letra' => $tamano]);
     }
 
     /**

@@ -84,8 +84,11 @@ class RecuperarContrasenaTest extends TestCase
         $this->assertTrue(Hash::check($codigo, $guardado));
 
         $correo = (new CodigoRecuperacion($codigo))->toMail($this->usuario);
-        $this->assertStringContainsString($codigo, $correo->subject);
-        $this->assertNull($correo->actionUrl);
+        $this->assertSame('Sistema de inventario · Recursos Materiales', $correo->subject);
+        $this->assertStringNotContainsString($codigo, $correo->subject);
+        $html = (string) $correo->render();
+        $this->assertStringContainsString("Hola, {$this->usuario->nombreCompleto()}", $html);
+        $this->assertStringContainsString($codigo, $html);
 
         // La pantalla del código ya trae el correo escrito.
         $this->get(route('password.reset'))->assertSee('value="ana@itssmt.edu.mx"', false);

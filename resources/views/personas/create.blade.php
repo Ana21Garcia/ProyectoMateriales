@@ -4,7 +4,7 @@
 @section('title', 'Nueva persona')
 
 @section('content')
-    <form method="POST" action="{{ route('personas.store') }}" class="max-w-3xl">
+    <form method="POST" action="{{ route('personas.store') }}" class="max-w-3xl" data-confirmar="registrar" data-confirmar-titulo="¿Deseas registrar a la persona?">
         @csrf
 
         <div class="card space-y-5 p-6">
@@ -53,23 +53,29 @@
                 </div>
             </div>
 
-            <fieldset>
-                <legend class="form-label">Roles</legend>
-                <div class="grid gap-2 sm:grid-cols-3">
-                    @foreach ($roles as $rol)
-                        <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-300 p-3 text-sm transition duration-150 has-checked:border-institucional has-checked:bg-institucional/10 motion-reduce:transition-none">
-                            <input type="checkbox" name="roles[]" value="{{ $rol->value }}" class="mt-0.5 accent-institucional"
-                                   @checked(in_array($rol->value, old('roles', []), true))>
-                            <span>
-                                <span class="block font-semibold">{{ $rol->label() }}</span>
-                                <span class="block text-xs text-slate-500">{{ $rol->descripcion() }}</span>
-                            </span>
-                        </label>
-                    @endforeach
-                </div>
-                @error('roles') <p class="form-error" role="alert">{{ $message }}</p> @enderror
-                @error('roles.*') <p class="form-error" role="alert">{{ $message }}</p> @enderror
-            </fieldset>
+            @can('administrar-roles')
+                <fieldset>
+                    <legend class="form-label">Rol</legend>
+                    <div class="grid gap-2 sm:grid-cols-2">
+                        @foreach ($roles as $rol)
+                            <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-300 p-3 text-sm transition duration-150 has-checked:border-institucional has-checked:bg-institucional/10 motion-reduce:transition-none">
+                                <input type="radio" name="rol" value="{{ $rol->value }}" class="mt-0.5 accent-institucional" required
+                                       @checked(old('rol', \App\Enums\RolUsuario::Resguardante->value) === $rol->value)>
+                                <span>
+                                    <span class="block font-semibold">{{ $rol->label() }}</span>
+                                    <span class="block text-xs text-slate-500">{{ $rol->descripcion() }}</span>
+                                </span>
+                            </label>
+                        @endforeach
+                    </div>
+                    @error('rol') <p class="form-error" role="alert">{{ $message }}</p> @enderror
+                </fieldset>
+            @else
+                <p class="rounded-lg bg-dorado/10 p-3 text-sm" role="status">
+                    La persona se registrará como <strong>Resguardante</strong>. Solo un administrador puede cambiar su rol.
+                </p>
+                @error('rol') <p class="form-error" role="alert">{{ $message }}</p> @enderror
+            @endcan
 
             <p class="text-xs text-slate-500">La persona define su contraseña desde «¿Olvidaste tu contraseña?» en la pantalla de inicio de sesión, con el código que le llega a su correo.</p>
         </div>

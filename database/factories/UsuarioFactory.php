@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\RolUsuario;
+use App\Models\Rol;
 use App\Models\Usuario;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -37,5 +39,22 @@ class UsuarioFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'Estatus' => 'Inactivo',
         ]);
+    }
+
+    public function administrador(): static
+    {
+        return $this->conRol(RolUsuario::Administrador);
+    }
+
+    public function resguardante(): static
+    {
+        return $this->conRol(RolUsuario::Resguardante);
+    }
+
+    private function conRol(RolUsuario $rol): static
+    {
+        return $this->afterCreating(function (Usuario $usuario) use ($rol) {
+            $usuario->roles()->create(['Nombre_Rol' => $rol->value, 'Estado_Rol' => Rol::ACTIVO]);
+        });
     }
 }

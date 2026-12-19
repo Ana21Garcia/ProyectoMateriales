@@ -1,7 +1,7 @@
 @extends('layouts.invitado')
 
 @section('title', 'Iniciar sesión')
-@section('subtitle', 'Ingresa con tu correo institucional y tu contraseña.')
+@section('subtitle', 'Ingresa con tu correo electrónico y tu contraseña.')
 
 @section('content')
     <form method="POST" action="{{ route('login.store') }}" class="space-y-5" novalidate>
@@ -37,4 +37,11 @@
 
         <button type="submit" class="btn btn-primary w-full py-2.5">Iniciar sesión</button>
     </form>
+
+    <p class="mt-6 border-t border-slate-200 pt-5 text-center text-sm text-slate-600">
+        ¿Aún no tienes cuenta?
+        <a href="{{ route('registro.create') }}" class="font-semibold text-institucional transition duration-150 hover:text-oscuro hover:underline focus-visible:ring-2 focus-visible:ring-institucional focus-visible:outline-none motion-reduce:transition-none">
+            Crear una cuenta
+        </a>
+    </p>
 @endsection

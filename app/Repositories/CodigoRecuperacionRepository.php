@@ -24,6 +24,11 @@ class CodigoRecuperacionRepository
     private const TABLA = 'password_reset_tokens';
 
     /**
+     * Prefijo del contador de intentos fallidos (cada tipo de código lleva su propio contador).
+     */
+    protected const PREFIJO_INTENTOS = 'codigo-recuperacion';
+
+    /**
      * Crea un código nuevo para el correo (reemplaza al anterior) y lo devuelve sin cifrar para enviarlo.
      */
     public function generar(string $correo): string
@@ -97,6 +102,6 @@ class CodigoRecuperacionRepository
 
     private function claveIntentos(string $correo): string
     {
-        return 'codigo-recuperacion:'.$correo;
+        return static::PREFIJO_INTENTOS.':'.$correo;
     }
 }

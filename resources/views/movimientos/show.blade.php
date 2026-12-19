@@ -87,8 +87,14 @@
                     Este movimiento se cerró como <strong>{{ $movimiento->estado_mov->label() }}</strong>
                     el {{ Carbon::parse($movimiento->fechval_mov)->format('d/m/Y') }}. Se conserva como historial.
                 </div>
+            @elsecannot('validar')
+                <div class="card border-l-4 border-dorado p-6" role="status">
+                    <h2 class="text-lg font-bold">Pendiente de autorización</h2>
+                    <p class="mt-1 text-sm text-slate-600">Un administrador debe validar este movimiento. Mientras tanto, el mueble sigue en su área actual.</p>
+                </div>
             @else
-                <form method="POST" action="{{ route('movimientos.estado', $movimiento->id_mov) }}" class="card p-6">
+                <form method="POST" action="{{ route('movimientos.estado', $movimiento->id_mov) }}" class="card p-6"
+                      data-confirmar="guardar" data-confirmar-titulo="¿Deseas guardar el cambio de estado?" data-confirmar-texto="Un movimiento completado, rechazado o de baja ya no se puede editar.">
                     @csrf
                     @method('PATCH')
 

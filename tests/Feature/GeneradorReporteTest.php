@@ -193,6 +193,7 @@ class GeneradorReporteTest extends TestCase
         $this->post(route('reportes.guardar'), $this->parametros())
             ->assertSessionHasErrors(['nombre' => 'Escribe un nombre para guardar el reporte.']);
 
+        // Solo PDF y Excel: Word ya no se ofrece.
         $this->post(route('reportes.descargar'), $this->parametros(['formato' => 'docx']))
             ->assertSessionHasErrors('formato');
     }

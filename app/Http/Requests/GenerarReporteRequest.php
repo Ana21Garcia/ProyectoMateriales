@@ -45,7 +45,7 @@ class GenerarReporteRequest extends FormRequest
             'persona' => ['nullable', 'integer', Rule::exists('usuario', 'Id_Usuario')],
             'columnas' => ['required', 'array', 'min:1'],
             'columnas.*' => ['string', Rule::in(array_keys($modulo?->columnas() ?? []))],
-            'nombre' => $this->routeIs('reportes.guardar')
+            'nombre' => $this->routeIs('reportes.guardar', 'api.v1.reportes.guardar')
                 ? ['required', 'string', 'max:100', Rule::unique('reporte_guardado', 'Nombre_Reporte')->where('Id_Usuario', $this->user()?->getAuthIdentifier())]
                 : ['nullable', 'string', 'max:100'],
         ];

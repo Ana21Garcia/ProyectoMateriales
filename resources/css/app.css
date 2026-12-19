@@ -17,6 +17,108 @@
     --color-dorado: #b38e5d;
 
     --color-fondo: #f3f6f8;
+
+    /* Tarjetas, menús y campos; en modo oscuro cambian de valor. */
+    --color-superficie: #ffffff;
+    --color-texto: #1f364a;
+
+    /* Blanco fijo para lo que debe imprimirse o escanearse (códigos QR), también en modo oscuro. */
+    --color-papel: #ffffff;
+
+    /* Versiones claras de la paleta para texto sobre fondo oscuro (contraste AA). */
+    --color-institucional-claro: #8cc0d6;
+    --color-guinda-claro: #f08eab;
+    --color-vino-claro: #e590b1;
+}
+
+/*
+ * Modo oscuro: se activa con data-tema="oscuro" en <html> (lo pone resources/js/tema.js).
+ * La variante dark: queda disponible para casos puntuales.
+ */
+@custom-variant dark (&:where([data-tema='oscuro'], [data-tema='oscuro'] *));
+
+:root {
+    color-scheme: light;
+}
+
+/*
+ * En lugar de repetir dark: en cada vista, se invierte la escala de grises y se ajustan
+ * las superficies y los textos de la paleta para que conserven el contraste (WCAG AA).
+ */
+:root[data-tema='oscuro'] {
+    color-scheme: dark;
+
+    --color-fondo: #0e1720;
+    --color-superficie: #16222d;
+    --color-texto: #e3ebf1;
+
+    --color-slate-50: #1a2733;
+    --color-slate-100: #213140;
+    --color-slate-200: #2b3d4d;
+    --color-slate-300: #3a4f61;
+    --color-slate-400: #7a90a2;
+    --color-slate-500: #9fb2c1;
+    --color-slate-600: #b6c5d1;
+    --color-slate-700: #cbd6df;
+    --color-slate-800: #dde5eb;
+    --color-slate-900: #eef2f5;
+
+    --color-gray-50: #1a2733;
+    --color-gray-100: #213140;
+    --color-gray-200: #2b3d4d;
+    --color-gray-300: #3a4f61;
+    --color-gray-400: #7a90a2;
+    --color-gray-500: #9fb2c1;
+    --color-gray-600: #b6c5d1;
+    --color-gray-700: #cbd6df;
+    --color-gray-800: #dde5eb;
+    --color-gray-900: #eef2f5;
+}
+
+/*
+ * :where() deja la especificidad igual a la de la clase original, así que los estados
+ * hover:, focus: y group-hover: siguen ganando sobre estas reglas.
+ */
+@layer utilities {
+    /* El espacio entre el botón y su anillo de foco toma el color de la superficie, no blanco. */
+    :where([data-tema='oscuro'] *) {
+        --tw-ring-offset-color: var(--color-superficie);
+    }
+
+    :where([data-tema='oscuro']) .bg-white {
+        background-color: var(--color-superficie);
+    }
+
+    :where([data-tema='oscuro']) .text-oscuro,
+    :where([data-tema='oscuro']) .hover\:text-oscuro:hover,
+    :where([data-tema='oscuro']) .group:hover .group-hover\:text-oscuro {
+        color: var(--color-texto);
+    }
+
+    /* Sobre fondo lima el texto sigue siendo oscuro. */
+    :where([data-tema='oscuro']) .bg-lima.text-oscuro,
+    :where([data-tema='oscuro']) .bg-lima .text-oscuro,
+    :where([data-tema='oscuro']) .hover\:bg-lima:hover.text-oscuro {
+        color: var(--color-oscuro);
+    }
+
+    :where([data-tema='oscuro']) .text-institucional,
+    :where([data-tema='oscuro']) .hover\:text-institucional:hover {
+        color: var(--color-institucional-claro);
+    }
+
+    :where([data-tema='oscuro']) .text-guinda,
+    :where([data-tema='oscuro']) .hover\:text-guinda:hover {
+        color: var(--color-guinda-claro);
+    }
+
+    :where([data-tema='oscuro']) .text-vino {
+        color: var(--color-vino-claro);
+    }
+
+    :where([data-tema='oscuro']) .text-black {
+        color: var(--color-texto);
+    }
 }
 
 @layer components {
@@ -29,7 +131,7 @@
     }
 
     .btn-secondary {
-        @apply border border-slate-300 bg-white text-oscuro hover:bg-slate-50 focus-visible:ring-institucional;
+        @apply border border-slate-300 bg-superficie text-texto hover:bg-slate-50 focus-visible:ring-institucional;
     }
 
     .btn-danger {
@@ -37,19 +139,19 @@
     }
 
     .card {
-        @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+        @apply rounded-xl border border-slate-200 bg-superficie shadow-sm;
     }
 
     .form-label {
-        @apply mb-1.5 block text-sm font-semibold text-oscuro;
+        @apply mb-1.5 block text-sm font-semibold text-texto;
     }
 
     .form-input {
-        @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-oscuro shadow-xs placeholder:text-slate-400 focus:border-institucional focus:ring-2 focus:ring-institucional/30 focus:outline-none;
+        @apply block w-full rounded-lg border border-slate-300 bg-superficie px-3 py-2 text-sm text-texto shadow-xs placeholder:text-slate-400 focus:border-institucional focus:ring-2 focus:ring-institucional/30 focus:outline-none;
     }
 
     .form-error {
-        @apply mt-1 text-sm text-guinda;
+        @apply mt-1 text-sm text-guinda dark:text-guinda-claro;
     }
 
     .badge {

@@ -1,14 +1,16 @@
-import { confirmar } from './alertas';
+import { avisarExito, confirmar } from './alertas';
 import { iniciarAsistente } from './asistente';
+import { iniciarTema } from './tema';
 import { iniciarZonasDeArchivos } from './zona-archivos';
 
 /**
  * Confirmación con SweetAlert antes de enviar un formulario.
  *
  * Se activa con atributos en el <form> o en el botón que lo envía:
- *   data-confirmar="eliminar" | "guardar" | "aviso"
+ *   data-confirmar="registrar" | "guardar" | "eliminar" | "aviso"
  *   data-confirmar-titulo="¿Eliminar este movimiento?"   (opcional)
  *   data-confirmar-texto="Esta acción no se puede deshacer." (opcional)
+ *   data-confirmar-boton="Sí, dar de baja"                (opcional)
  */
 const confirmaciones = {
     eliminar: {
@@ -18,6 +20,14 @@ const confirmaciones = {
         boton: 'Sí, eliminar',
         clase: 'btn btn-danger',
         enfocarCancelar: true,
+    },
+    registrar: {
+        icon: 'question',
+        titulo: '¿Deseas guardar el registro?',
+        texto: 'Revisa que los datos sean correctos antes de guardar.',
+        boton: 'Sí, guardar',
+        clase: 'btn btn-primary',
+        enfocarCancelar: false,
     },
     guardar: {
         icon: 'question',
@@ -114,7 +124,7 @@ document.addEventListener('submit', async (evento) => {
         icono: config.icon,
         titulo: origen.dataset.confirmarTitulo ?? config.titulo,
         texto: origen.dataset.confirmarTexto ?? config.texto,
-        boton: config.boton,
+        boton: origen.dataset.confirmarBoton ?? config.boton,
         clase: config.clase,
         enfocarCancelar: config.enfocarCancelar,
     });
@@ -125,5 +135,15 @@ document.addEventListener('submit', async (evento) => {
     }
 });
 
+/**
+ * Mensaje de éxito que deja el servidor tras guardar, editar o eliminar (session('status')).
+ */
+const alertaExito = document.querySelector('[data-alerta-exito]');
+
+if (alertaExito?.textContent.trim()) {
+    avisarExito(alertaExito.textContent.trim());
+}
+
+iniciarTema();
 iniciarZonasDeArchivos();
 iniciarAsistente();
