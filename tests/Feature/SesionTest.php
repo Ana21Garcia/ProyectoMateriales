@@ -30,6 +30,14 @@ class SesionTest extends TestCase
             ->assertSee('¿Olvidaste tu contraseña?');
     }
 
+    public function test_la_contrasena_tiene_boton_para_mostrarla(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('data-ver-contrasena="contrasena"', false)
+            ->assertSee('Mostrar contraseña');
+    }
+
     public function test_inicia_sesion_con_correo_y_contrasena(): void
     {
         $usuario = Usuario::factory()->create(['Correo_Usuario' => 'ana@itssmt.edu.mx']);

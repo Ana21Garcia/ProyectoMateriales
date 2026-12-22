@@ -47,6 +47,7 @@ class RegistrarCuentaRequest extends FormRequest
             ],
             'area_adscripcion' => ['nullable', 'string', 'max:120'],
             'contrasena' => ['required', 'string', 'max:72', new ContrasenaSegura, 'confirmed'],
+            'acepto_terminos' => ['accepted'],
         ];
     }
 
@@ -64,6 +65,7 @@ class RegistrarCuentaRequest extends FormRequest
             'contrasena.required' => 'Crea una contraseña.',
             'contrasena.confirmed' => 'La confirmación no coincide con la contraseña.',
             'contrasena.max' => 'La contraseña no debe pasar de 72 caracteres.',
+            'acepto_terminos.accepted' => 'Para crear tu cuenta debes aceptar los Términos y condiciones y el Aviso de privacidad.',
         ];
     }
 }

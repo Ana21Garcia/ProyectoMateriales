@@ -18,6 +18,9 @@ class SesionController extends Controller
         $request->autenticar();
         $request->session()->regenerate();
 
-        return redirect()->intended(route('inicio'));
+        // Siempre se entra a Inicio (el dashboard), aunque antes se haya intentado abrir otra página.
+        $request->session()->forget('url.intended');
+
+        return redirect()->route('inicio');
     }
 }

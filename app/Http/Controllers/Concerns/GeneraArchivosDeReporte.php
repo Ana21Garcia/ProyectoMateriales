@@ -27,7 +27,7 @@ trait GeneraArchivosDeReporte
         return Pdf::loadView('reportes.personalizado', [...$reporte, 'generadoPor' => auth()->user()])
             ->setOption(['isFontSubsettingEnabled' => true, 'defaultFont' => 'DejaVu Sans'])
             ->setPaper('letter', count($reporte['encabezados']) > 5 ? 'landscape' : 'portrait')
-            ->download($this->nombreArchivo($reporte, 'pdf'));
+            ->stream($this->nombreArchivo($reporte, 'pdf'));
     }
 
     /**

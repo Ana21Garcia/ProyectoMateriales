@@ -89,7 +89,7 @@
                     <div class="shrink-0 rounded-lg bg-papel p-2 ring-1 ring-slate-200 [&_svg]:size-32" role="img" aria-label="Código QR de {{ $mueble->Codigo_Mueble }}">{!! $codigoQr !!}</div>
                     <div class="flex flex-col gap-2">
                         <a href="{{ route('muebles.etiquetas', ['ids' => [$mueble->Id_Mueble]]) }}" class="btn btn-primary">Imprimir etiqueta</a>
-                        <a href="{{ route('muebles.etiquetas.pdf', ['ids' => [$mueble->Id_Mueble]]) }}" class="btn btn-secondary">Descargar etiqueta en PDF</a>
+                        <a href="{{ route('muebles.etiquetas.pdf', ['ids' => [$mueble->Id_Mueble]]) }}" target="_blank" rel="noopener" class="btn btn-secondary">Abrir etiqueta en PDF</a>
                         <a href="{{ route('muebles.qr', $mueble->Id_Mueble) }}" class="btn btn-secondary">Descargar QR</a>
                     </div>
                 </div>

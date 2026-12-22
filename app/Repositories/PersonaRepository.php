@@ -82,6 +82,7 @@ class PersonaRepository
                 'AMaterno_Responsable' => $datos['amaterno_responsable'] ?? null,
                 'Area_adscripcion' => $datos['area_adscripcion'] ?? null,
                 'Contra_Usuario' => $datos['contrasena'],
+                'Terminos_Aceptados' => now(),
             ],
         );
     }

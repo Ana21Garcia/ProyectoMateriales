@@ -9,6 +9,7 @@ use App\Http\Controllers\GeneradorReporteController;
 use App\Http\Controllers\IngresoProductoController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\InventarioController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MovimientoController;
 use App\Http\Controllers\MuebleController;
 use App\Http\Controllers\PersonaController;
@@ -18,6 +19,12 @@ use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\ResguardoController;
 use App\Http\Controllers\SesionController;
 use Illuminate\Support\Facades\Route;
+
+// Documentos públicos: se pueden leer con o sin sesión iniciada.
+Route::controller(LegalController::class)->group(function () {
+    Route::get('aviso-de-privacidad', 'privacidad')->name('legal.privacidad');
+    Route::get('terminos-y-condiciones', 'terminos')->name('legal.terminos');
+});
 
 Route::middleware('guest')->group(function () {
     Route::get('iniciar-sesion', [SesionController::class, 'create'])->name('login');

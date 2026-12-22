@@ -33,7 +33,7 @@ class CuentaRechazada extends Notification
                 'Un administrador revisó tu solicitud para crear una cuenta en el sistema de inventario de Recursos Materiales y no fue aprobada, por lo que no podrás iniciar sesión con este correo.',
                 'Si crees que se trata de un error, comunícate con el Departamento de Recursos y Materiales. Después podrás volver a solicitar tu cuenta.',
             ],
-            'boton' => ['texto' => 'Volver a solicitar mi cuenta', 'url' => route('registro.create')],
+            'boton' => ['texto' => 'Volver a solicitar mi cuenta', 'url' => $this->enlace('registro.create')],
             'nota' => 'Si tú no solicitaste esta cuenta, ignora este correo: no se creó ninguna cuenta.',
         ]);
     }

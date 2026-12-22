@@ -45,7 +45,7 @@ class EtiquetaQrController extends Controller
         return Pdf::loadView('muebles.etiquetas-pdf', ['etiquetas' => $etiquetas])
             ->setOption(['isFontSubsettingEnabled' => true, 'defaultFont' => 'DejaVu Sans'])
             ->setPaper('letter')
-            ->download($archivo);
+            ->stream($archivo);
     }
 
     /**

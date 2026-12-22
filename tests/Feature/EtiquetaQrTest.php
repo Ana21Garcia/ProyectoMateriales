@@ -70,7 +70,7 @@ class EtiquetaQrTest extends TestCase
         $respuesta = $this->get(route('muebles.etiquetas.pdf', ['ids' => [1, 2]]))
             ->assertOk()
             ->assertHeader('Content-Type', 'application/pdf')
-            ->assertDownload('etiquetas-qr-'.now()->format('Y-m-d').'.pdf');
+            ->assertHeader('Content-Disposition', 'inline; filename=etiquetas-qr-'.now()->format('Y-m-d').'.pdf');
 
         $pdf = $respuesta->getContent();
         $this->assertStringStartsWith('%PDF', $pdf);

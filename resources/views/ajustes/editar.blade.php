@@ -33,8 +33,9 @@
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
                     Elegir imagen
                 </label>
-                <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp" class="sr-only">
-                <p id="foto-nombre" class="hidden truncate text-center text-xs text-slate-500"></p>
+                <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp" class="sr-only"
+                       data-foto-reducible data-nombre-foto="foto-nombre">
+                <p id="foto-nombre" class="hidden truncate text-center text-sm font-semibold text-institucional" aria-live="polite"></p>
                 @error('foto', 'foto') <p class="form-error text-center">{{ $message }}</p> @enderror
 
                 <button type="submit" id="foto-guardar" class="btn btn-primary w-full" disabled>Guardar foto</button>

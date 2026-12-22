@@ -13,7 +13,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
             Etiquetas QR (<span data-contador>0</span>)
         </button>
-        <button type="submit" disabled data-boton-reporte formaction="{{ route('muebles.etiquetas.pdf') }}"
+        <button type="submit" disabled data-boton-reporte formaction="{{ route('muebles.etiquetas.pdf') }}" formtarget="_blank"
                 class="border-l border-slate-300 px-3 py-2 text-sm font-semibold text-institucional transition duration-150 hover:bg-institucional/5 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
                 title="Descargar en PDF las etiquetas de los muebles marcados" aria-label="Descargar las etiquetas QR en PDF">
             PDF

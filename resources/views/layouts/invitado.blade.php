@@ -13,7 +13,7 @@
     <div class="h-1 bg-lima"></div>
 
     <main class="flex flex-1 items-center justify-center px-4 py-10">
-        <div class="w-full max-w-md">
+        <div class="w-full @yield('ancho', 'max-w-md')">
             <div class="mb-6 flex flex-col items-center gap-3 text-center">
                 {{-- Fondo blanco para que el escudo se vea igual en modo claro y oscuro. --}}
                 <img src="{{ asset('images/logo-itssmt.png') }}" alt="Instituto Tecnológico Superior de San Martín Texmelucan"
@@ -46,8 +46,12 @@
 
     <footer class="bg-oscuro text-white">
         <div class="h-1 bg-lima"></div>
-        <p class="px-4 py-3 text-center text-sm">© 2026 · Departamento de Recursos y Materiales</p>
+        <div class="space-y-2 px-4 py-3 text-center text-sm">
+            @include('partials.pie-legal')
+            <p>© 2026 · Departamento de Recursos y Materiales</p>
+        </div>
     </footer>
+    @include('partials.banner-cookies')
     @stack('scripts')
 </body>
 </html>

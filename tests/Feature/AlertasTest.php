@@ -55,6 +55,39 @@ class AlertasTest extends TestCase
             ->assertDontSee('border-lima bg-lima/20', false);
     }
 
+    public function test_la_categoria_es_un_menu_que_funciona_en_telefonos(): void
+    {
+        $this->get(route('muebles.create'))
+            ->assertOk()
+            ->assertSee('data-campo-categoria', false)
+            ->assertSee('<select id="categoria-opcion"', false)
+            ->assertSee('Equipo de cómputo')
+            ->assertSee('Otra categoría…')
+            ->assertDontSee('<datalist', false);
+
+        $this->get(route('ingresos.create'))->assertOk()->assertSee('<select id="categoria-opcion"', false);
+        $this->get(route('muebles.edit', 1))->assertOk()->assertSee('data-campo-categoria', false);
+    }
+
+    public function test_las_fotos_se_pueden_tomar_con_la_camara_o_la_galeria(): void
+    {
+        $this->get(route('muebles.create'))->assertOk()->assertSee('accept="application/pdf,image/*', false);
+        $this->get(route('resguardos.create'))->assertOk()
+            ->assertSee('data-foto-reducible', false)
+            ->assertSee('id="foto-resguardo-nombre"', false);
+        $this->get(route('ajustes.editar'))->assertOk()->assertSee('data-foto-reducible', false);
+    }
+
+    public function test_los_pdf_se_abren_en_otra_pestana(): void
+    {
+        $this->get(route('movimientos.index'))->assertOk()->assertSee('target="_blank"', false)->assertSee('formtarget="_blank"', false);
+
+        $this->get(route('movimientos.reporte', 2))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Content-Disposition', 'inline; filename=reporte-movimiento-2.pdf');
+    }
+
     public function test_sin_mensaje_no_hay_aviso(): void
     {
         $this->get(route('inicio'))->assertOk()->assertDontSee('data-alerta-exito', false);

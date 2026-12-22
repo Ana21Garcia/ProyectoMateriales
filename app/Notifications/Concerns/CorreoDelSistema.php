@@ -33,4 +33,16 @@ trait CorreoDelSistema
                 ...$datos,
             ]);
     }
+
+    /**
+     * Enlace para el correo con la dirección de APP_URL (por ejemplo http://192.168.1.94:8000),
+     * no con la de quien lo envía: si el administrador aprueba desde «localhost», el enlace
+     * debe abrir también desde un teléfono u otra computadora de la red.
+     *
+     * @param  array<string, mixed>  $parametros
+     */
+    protected function enlace(string $ruta, array $parametros = []): string
+    {
+        return rtrim((string) config('app.url'), '/').route($ruta, $parametros, false);
+    }
 }

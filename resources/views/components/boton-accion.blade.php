@@ -21,7 +21,7 @@
         'ver' => ['texto' => 'Ver detalle', 'clases' => 'bg-institucional/10 text-institucional hover:bg-institucional hover:text-white focus-visible:ring-institucional'],
         'editar' => ['texto' => 'Editar', 'clases' => 'bg-dorado/15 text-dorado hover:bg-dorado hover:text-white focus-visible:ring-dorado'],
         'eliminar' => ['texto' => 'Eliminar', 'clases' => 'bg-guinda/10 text-guinda hover:bg-guinda hover:text-white focus-visible:ring-guinda'],
-        'reporte' => ['texto' => 'Descargar reporte PDF', 'clases' => 'bg-oscuro/10 text-oscuro hover:bg-oscuro hover:text-white focus-visible:ring-oscuro'],
+        'reporte' => ['texto' => 'Abrir reporte PDF', 'clases' => 'bg-oscuro/10 text-oscuro hover:bg-oscuro hover:text-white focus-visible:ring-oscuro'],
         'resguardos' => ['texto' => 'Ver resguardos', 'clases' => 'bg-lima/30 text-oscuro hover:bg-lima focus-visible:ring-lima'],
     ];
 
@@ -51,7 +51,8 @@
         </button>
     </form>
 @else
-    <a href="{{ $href }}" class="{{ $clases }}" title="{{ $etiqueta }}" aria-label="{{ $etiqueta }}">
+    <a href="{{ $href }}" class="{{ $clases }}" title="{{ $etiqueta }}" aria-label="{{ $etiqueta }}"
+       @if ($icono === 'reporte') target="_blank" rel="noopener" @endif>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" class="size-4.5" aria-hidden="true">{!! $svg !!}</svg>
     </a>

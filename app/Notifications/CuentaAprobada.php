@@ -36,7 +36,7 @@ class CuentaAprobada extends Notification
                 'Correo' => $usuario->Correo_Usuario,
                 'Rol asignado' => $rol->label(),
             ],
-            'boton' => ['texto' => 'Iniciar sesión', 'url' => route('login')],
+            'boton' => ['texto' => 'Iniciar sesión', 'url' => $this->enlace('login')],
             'cierre' => [
                 "Con tu rol podrás: {$rol->descripcion()}",
                 'Si olvidas tu contraseña, usa «¿Olvidaste tu contraseña?» en la pantalla de inicio de sesión.',

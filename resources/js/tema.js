@@ -5,7 +5,10 @@
  * [data-cambiar-tema] del menú de ajustes fija Claro u Oscuro.
  * La preferencia se guarda en este navegador (localStorage «tema»).
  * partials/tema-inicial aplica el tema antes de pintar la página para que no parpadee.
+ * Si se rechazaron las cookies de preferencias, el cambio dura solo esta página.
  */
+import { consentimientoCookies } from './cookies';
+
 const CLAVE = 'tema';
 const sistemaOscuro = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -21,7 +24,11 @@ function preferencia() {
 
 function guardar(valor) {
     try {
-        valor ? localStorage.setItem(CLAVE, valor) : localStorage.removeItem(CLAVE);
+        if (consentimientoCookies() === 'rechazadas') {
+            localStorage.removeItem(CLAVE);
+        } else {
+            valor ? localStorage.setItem(CLAVE, valor) : localStorage.removeItem(CLAVE);
+        }
     } catch {
         // Sin acceso al almacenamiento (modo privado estricto): el cambio dura solo esta página.
     }

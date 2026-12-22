@@ -29,7 +29,7 @@
     </div>
 
     <input type="file" id="facturas" name="facturas[]" @if ($disponibles > 1) multiple @endif
-           accept="{{ collect($extensiones)->map(fn ($extension) => '.'.$extension)->implode(',') }}"
+           accept="application/pdf,image/*,{{ collect($extensiones)->map(fn ($extension) => '.'.$extension)->implode(',') }}"
            class="peer sr-only" aria-describedby="facturas-ayuda"
            @error('facturas') aria-invalid="true" @enderror @error('facturas.*') aria-invalid="true" @enderror>
 
@@ -38,7 +38,7 @@
         <span class="flex size-14 items-center justify-center rounded-full bg-white text-institucional shadow-sm ring-1 ring-slate-200">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v10"/><path d="m8 13 4 4 4-4"/></svg>
         </span>
-        <span data-zona-texto class="text-sm font-semibold text-oscuro">Arrastra aquí los archivos o haz clic para elegirlos</span>
+        <span data-zona-texto class="text-sm font-semibold text-oscuro">Toca o haz clic aquí para elegir archivos o fotos, o arrástralos</span>
         <span id="facturas-ayuda" class="text-xs text-slate-500">PDF o imagen (JPG, PNG, WEBP, GIF, BMP, TIFF, HEIC o AVIF)</span>
     </label>
 

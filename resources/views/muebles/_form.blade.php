@@ -34,20 +34,7 @@
                 @error('nombre_mueble') <p id="nombre-error" class="form-error" role="alert">{{ $message }}</p> @enderror
             </div>
 
-            <div>
-                <label for="categoria" class="form-label">Categoría</label>
-                <input type="text" id="categoria" name="categoria" maxlength="80" required list="categorias"
-                       value="{{ old('categoria', $mueble?->Categoria) }}" placeholder="Ej. Mobiliario"
-                       class="form-input @error('categoria') border-guinda @enderror"
-                       @error('categoria') aria-invalid="true" aria-describedby="categoria-error" @enderror>
-                <datalist id="categorias">
-                    <option value="Mobiliario">
-                    <option value="Equipo de cómputo">
-                    <option value="Audiovisual">
-                    <option value="Equipo de laboratorio">
-                </datalist>
-                @error('categoria') <p id="categoria-error" class="form-error" role="alert">{{ $message }}</p> @enderror
-            </div>
+            <x-campo-categoria :categorias="$categorias" :valor="old('categoria', $mueble?->Categoria)" />
 
             <div>
                 <label for="marca_mueble" class="form-label">Marca <span class="font-normal text-slate-500">(opcional)</span></label>

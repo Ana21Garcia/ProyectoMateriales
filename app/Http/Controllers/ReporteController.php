@@ -103,6 +103,6 @@ class ReporteController extends Controller
         return Pdf::loadView($vista, [...$datos, 'generadoPor' => auth()->user()])
             ->setOption(['isFontSubsettingEnabled' => true, 'defaultFont' => 'DejaVu Sans'])
             ->setPaper('letter', $horizontal ? 'landscape' : 'portrait')
-            ->download($archivo);
+            ->stream($archivo);
     }
 }

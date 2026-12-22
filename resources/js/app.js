@@ -1,4 +1,6 @@
 import { avisarExito, confirmar } from './alertas';
+import { iniciarAvisoDeCookies } from './cookies';
+import { asignarArchivos, reducirImagen } from './imagenes';
 import { iniciarAsistente } from './asistente';
 import { iniciarTema } from './tema';
 import { iniciarZonasDeArchivos } from './zona-archivos';
@@ -136,6 +138,179 @@ document.addEventListener('submit', async (evento) => {
 });
 
 /**
+ * Fotos sueltas (perfil y resguardo): se reducen antes de enviarse y se muestra cuál quedó elegida.
+ * <input type="file" data-foto-reducible data-nombre-foto="id-del-texto">
+ */
+document.querySelectorAll('input[type="file"][data-foto-reducible]').forEach((campo) => {
+    const nombre = document.getElementById(campo.dataset.nombreFoto);
+    const botones = () => [...(campo.form?.querySelectorAll('[type="submit"]') ?? [])];
+
+    const mostrar = (texto) => {
+        if (!nombre) {
+            return;
+        }
+
+        nombre.textContent = texto;
+        nombre.classList.toggle('hidden', texto === '');
+    };
+
+    campo.addEventListener('change', async () => {
+        const archivo = campo.files[0];
+
+        if (!archivo) {
+            mostrar('');
+
+            return;
+        }
+
+        botones().forEach((boton) => { boton.disabled = true; });
+        mostrar('Preparando la foto…');
+
+        const reducida = await reducirImagen(archivo);
+        const final = reducida !== archivo && asignarArchivos(campo, [reducida]) ? reducida : archivo;
+
+        mostrar(`✓ Foto elegida: ${final.name} (${pesoLegible(final.size)})`);
+        botones().forEach((boton) => { boton.disabled = false; });
+    });
+});
+
+function pesoLegible(bytes) {
+    return bytes >= 1048576
+        ? `${(bytes / 1048576).toFixed(1).replace(/\.0$/, '')} MB`
+        : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+/**
+ * Menú de categoría (<x-campo-categoria>): elegir una opción llena el campo «categoria»;
+ * «Otra categoría…» muestra el campo para escribirla.
+ */
+document.querySelectorAll('[data-campo-categoria]').forEach((contenedor) => {
+    const opcion = contenedor.querySelector('[data-opcion]');
+    const otra = contenedor.querySelector('[data-otra]');
+    const campo = otra.querySelector('input');
+
+    const reflejar = ({ enfocar = false } = {}) => {
+        const escribir = opcion.value === '__otra';
+
+        otra.hidden = !escribir;
+        campo.required = escribir;
+        opcion.required = true;
+
+        if (escribir) {
+            if (enfocar) {
+                campo.value = '';
+                campo.focus();
+            }
+        } else {
+            campo.value = opcion.value;
+        }
+    };
+
+    opcion.addEventListener('change', () => reflejar({ enfocar: true }));
+    reflejar();
+});
+
+/**
+ * Botón para mostrar u ocultar una contraseña: <button data-ver-contrasena="id-del-campo">.
+ */
+document.querySelectorAll('[data-ver-contrasena]').forEach((boton) => {
+    const campo = document.getElementById(boton.dataset.verContrasena);
+
+    if (!campo) {
+        return;
+    }
+
+    boton.addEventListener('click', () => {
+        const mostrar = campo.type === 'password';
+        const texto = mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña';
+
+        campo.type = mostrar ? 'text' : 'password';
+        boton.setAttribute('aria-pressed', String(mostrar));
+        boton.title = texto;
+        boton.querySelector('[data-texto]').textContent = texto;
+        boton.querySelector('[data-icono-mostrar]').classList.toggle('hidden', mostrar);
+        boton.querySelector('[data-icono-ocultar]').classList.toggle('hidden', !mostrar);
+        campo.focus();
+    });
+});
+
+/**
+ * Menú principal en teléfonos: el botón de tres líneas lo abre y lo cierra.
+ */
+const botonMenu = document.querySelector('[data-boton-menu]');
+const menuPrincipal = document.querySelector('[data-menu-principal]');
+
+botonMenu?.addEventListener('click', () => {
+    const abierto = botonMenu.getAttribute('aria-expanded') !== 'true';
+    botonMenu.setAttribute('aria-expanded', String(abierto));
+    botonMenu.querySelector('.sr-only').textContent = abierto ? 'Cerrar el menú' : 'Abrir el menú';
+    botonMenu.querySelector('[data-icono-abrir]').classList.toggle('hidden', abierto);
+    botonMenu.querySelector('[data-icono-cerrar]').classList.toggle('hidden', !abierto);
+    menuPrincipal.classList.toggle('hidden', !abierto);
+    menuPrincipal.classList.toggle('flex', abierto);
+});
+
+/**
+ * Aviso de espera al enviar un formulario: en el teléfono, subir fotos o guardar puede tardar
+ * unos segundos y sin aviso parece que la página se trabó. También evita enviarlo dos veces.
+ * No aparece en búsquedas (GET), en PDF que se abren en otra pestaña ni en descargas de Excel.
+ */
+function mostrarEspera(texto) {
+    let espera = document.getElementById('aviso-espera');
+
+    if (!espera) {
+        espera = document.createElement('div');
+        espera.id = 'aviso-espera';
+        espera.setAttribute('role', 'status');
+        espera.setAttribute('aria-live', 'assertive');
+        espera.className = 'fixed inset-0 z-[70] flex items-center justify-center bg-oscuro/40 p-6 backdrop-blur-[2px]';
+
+        const tarjeta = document.createElement('div');
+        tarjeta.className = 'flex items-center gap-3 rounded-xl bg-superficie px-5 py-4 text-oscuro shadow-xl';
+
+        const giro = document.createElement('span');
+        giro.className = 'size-6 shrink-0 animate-spin rounded-full border-[3px] border-institucional/25 border-t-institucional motion-reduce:animate-none';
+        giro.setAttribute('aria-hidden', 'true');
+
+        const mensaje = document.createElement('span');
+        mensaje.className = 'font-semibold';
+        mensaje.dataset.mensaje = '';
+
+        tarjeta.append(giro, mensaje);
+        espera.append(tarjeta);
+        document.body.append(espera);
+    }
+
+    espera.querySelector('[data-mensaje]').textContent = texto;
+    espera.hidden = false;
+}
+
+document.addEventListener('submit', (evento) => {
+    if (evento.defaultPrevented) {
+        return;
+    }
+
+    const formulario = evento.target;
+    const boton = evento.submitter;
+    const metodo = (boton?.getAttribute('formmethod') ?? formulario.getAttribute('method') ?? 'get').toLowerCase();
+    const destino = boton?.getAttribute('formtarget') ?? formulario.getAttribute('target');
+
+    if (metodo !== 'post' || destino === '_blank' || boton?.hasAttribute('data-descarga') || formulario.hasAttribute('data-sin-espera')) {
+        return;
+    }
+
+    mostrarEspera(formulario.enctype === 'multipart/form-data' ? 'Subiendo la información, no cierres esta página…' : 'Un momento…');
+});
+
+// Al regresar con el botón «Atrás» del navegador la página puede venir de la memoria: se quita el aviso.
+window.addEventListener('pageshow', (evento) => {
+    if (evento.persisted) {
+        document.getElementById('aviso-espera')?.setAttribute('hidden', '');
+        document.querySelectorAll('form[data-confirmado]').forEach((formulario) => { delete formulario.dataset.confirmado; });
+    }
+});
+
+/**
  * Mensaje de éxito que deja el servidor tras guardar, editar o eliminar (session('status')).
  */
 const alertaExito = document.querySelector('[data-alerta-exito]');
@@ -145,5 +320,6 @@ if (alertaExito?.textContent.trim()) {
 }
 
 iniciarTema();
+iniciarAvisoDeCookies();
 iniciarZonasDeArchivos();
 iniciarAsistente();

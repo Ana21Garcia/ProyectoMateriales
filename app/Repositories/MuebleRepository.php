@@ -26,6 +26,32 @@ class MuebleRepository
     public function __construct(private InventarioRepository $inventario) {}
 
     /**
+     * Categorías sugeridas al registrar un mueble: las de siempre y las que ya se usaron.
+     */
+    public const CATEGORIAS_BASE = ['Mobiliario', 'Equipo de cómputo', 'Audiovisual', 'Equipo de laboratorio'];
+
+    /**
+     * @return list<string>
+     */
+    public function categorias(): array
+    {
+        $usadas = Mueble::query()
+            ->whereNotNull('Categoria')
+            ->where('Categoria', '!=', '')
+            ->distinct()
+            ->orderBy('Categoria')
+            ->pluck('Categoria')
+            ->all();
+
+        return collect(self::CATEGORIAS_BASE)
+            ->merge($usadas)
+            ->map(fn (string $categoria) => trim($categoria))
+            ->unique(fn (string $categoria) => mb_strtolower($categoria))
+            ->values()
+            ->all();
+    }
+
+    /**
      * @return LengthAwarePaginator<int, Mueble>
      */
     public function paginar(?EstadoMueble $estado = null, ?string $buscar = null): LengthAwarePaginator

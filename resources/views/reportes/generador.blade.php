@@ -127,8 +127,8 @@
             <div class="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-5">
                 <button type="submit" formaction="{{ route('reportes.guardar') }}" class="btn btn-secondary">Guardar reporte</button>
                 <button type="submit" class="btn btn-secondary">Vista previa</button>
-                <button type="submit" formaction="{{ route('reportes.descargar') }}" name="formato" value="pdf" class="btn btn-danger">Descargar PDF</button>
-                <button type="submit" formaction="{{ route('reportes.descargar') }}" name="formato" value="xlsx" class="btn bg-lima text-oscuro hover:bg-lima/80 focus-visible:ring-lima">Descargar Excel</button>
+                <button type="submit" formaction="{{ route('reportes.descargar') }}" formtarget="_blank" name="formato" value="pdf" class="btn btn-danger">Abrir PDF</button>
+                <button type="submit" formaction="{{ route('reportes.descargar') }}" data-descarga name="formato" value="xlsx" class="btn bg-lima text-oscuro hover:bg-lima/80 focus-visible:ring-lima">Descargar Excel</button>
             </div>
         </form>
 
@@ -149,7 +149,7 @@
                             {{ app(\App\Repositories\ReporteRepository::class)->describirPeriodo($guardado->Fecha_Inicio?->toDateString(), $guardado->Fecha_Fin?->toDateString()) }}
                         </p>
                         <div class="mt-2 flex flex-wrap items-center gap-3 text-xs font-semibold">
-                            <a href="{{ route('reportes.guardado.descargar', [$guardado->Id_Reporte, 'pdf']) }}" class="text-guinda hover:underline">PDF</a>
+                            <a href="{{ route('reportes.guardado.descargar', [$guardado->Id_Reporte, 'pdf']) }}" target="_blank" rel="noopener" class="text-guinda hover:underline">PDF</a>
                             <a href="{{ route('reportes.guardado.descargar', [$guardado->Id_Reporte, 'xlsx']) }}" class="text-institucional hover:underline">Excel</a>
                             <form method="POST" action="{{ route('reportes.guardado.eliminar', $guardado->Id_Reporte) }}" class="ml-auto"
                                   data-confirmar="eliminar" data-confirmar-titulo="¿Eliminar el reporte guardado «{{ $guardado->Nombre_Reporte }}»?"

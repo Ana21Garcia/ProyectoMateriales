@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Usuario;
+use App\Repositories\MuebleRepository;
 use App\Repositories\PerfilRepository;
 use App\Repositories\PersonaRepository;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -31,6 +32,11 @@ class AppServiceProvider extends ServiceProvider
         // Usuario actual disponible en la plantilla y en la página de ajustes.
         View::composer(['layouts.app', 'ajustes.index', 'ajustes.editar'], function ($view) {
             $view->with('perfilActual', app(PerfilRepository::class)->actual());
+        });
+
+        // Menú de categorías de los formularios de muebles e ingresos.
+        View::composer(['muebles._form', 'ingresos._form'], function ($view) {
+            $view->with('categorias', app(MuebleRepository::class)->categorias());
         });
 
         // Aviso en el menú para los administradores: cuentas nuevas que esperan su aprobación.

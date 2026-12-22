@@ -31,6 +31,7 @@ class UsuarioFactory extends Factory
             'Contra_Usuario' => static::$contrasena ??= Hash::make('password'),
             'Area_adscripcion' => 'Recursos Materiales',
             'Estatus' => Usuario::ACTIVO,
+            'Terminos_Aceptados' => now(),
         ];
     }
 

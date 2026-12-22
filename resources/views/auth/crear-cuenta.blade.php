@@ -65,6 +65,21 @@
                    class="form-input" autocomplete="new-password" required>
         </div>
 
+        <div>
+            <label for="acepto_terminos" class="flex items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm @error('acepto_terminos') border-guinda @enderror">
+                <input id="acepto_terminos" name="acepto_terminos" type="checkbox" value="1" @checked(old('acepto_terminos'))
+                       class="mt-0.5 size-5 shrink-0 accent-institucional" required
+                       @error('acepto_terminos') aria-invalid="true" aria-describedby="terminos-error" @enderror>
+                <span>
+                    He leído y acepto los
+                    <a href="{{ route('legal.terminos') }}" target="_blank" rel="noopener" class="font-semibold text-institucional underline hover:text-oscuro">Términos y condiciones</a>
+                    y el
+                    <a href="{{ route('legal.privacidad') }}" target="_blank" rel="noopener" class="font-semibold text-institucional underline hover:text-oscuro">Aviso de privacidad</a>.
+                </span>
+            </label>
+            @error('acepto_terminos') <p id="terminos-error" class="form-error" role="alert">{{ $message }}</p> @enderror
+        </div>
+
         <button type="submit" class="btn btn-primary w-full py-2.5">Crear cuenta y enviar código</button>
     </form>
 

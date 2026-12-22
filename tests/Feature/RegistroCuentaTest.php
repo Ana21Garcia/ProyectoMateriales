@@ -39,6 +39,7 @@ class RegistroCuentaTest extends TestCase
             'area_adscripcion' => 'Centro de Cómputo',
             'contrasena' => 'Segura#2026',
             'contrasena_confirmation' => 'Segura#2026',
+            'acepto_terminos' => '1',
             ...$cambios,
         ];
     }

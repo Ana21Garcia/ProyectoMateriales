@@ -29,8 +29,11 @@ class IniciarSesionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'correo' => ['required', 'string', 'email'],
-            'contrasena' => ['required', 'string'],
+            // Solo se aceptan correos con formato válido y textos de largo razonable. Las
+            // credenciales se comparan con consultas preparadas de Eloquent, así que un texto
+            // como «' OR '1'='1» se busca tal cual y nunca se ejecuta como instrucción SQL.
+            'correo' => ['required', 'string', 'email', 'max:120'],
+            'contrasena' => ['required', 'string', 'max:72'],
         ];
     }
 
@@ -42,7 +45,9 @@ class IniciarSesionRequest extends FormRequest
         return [
             'correo.required' => 'Escribe tu correo electrónico.',
             'correo.email' => 'Escribe un correo electrónico válido.',
+            'correo.max' => 'El correo no debe pasar de 120 caracteres.',
             'contrasena.required' => 'Escribe tu contraseña.',
+            'contrasena.max' => 'La contraseña no debe pasar de 72 caracteres.',
         ];
     }
 

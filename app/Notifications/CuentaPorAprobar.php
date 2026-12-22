@@ -37,7 +37,7 @@ class CuentaPorAprobar extends Notification
                 'Correo' => $this->solicitante->Correo_Usuario,
                 'Área' => $this->solicitante->Area_adscripcion,
             ]),
-            'boton' => ['texto' => 'Revisar en Personas', 'url' => route('personas.index')],
+            'boton' => ['texto' => 'Revisar en Personas', 'url' => $this->enlace('personas.index')],
             'cierre' => [
                 'Hasta que la apruebes, la persona no podrá iniciar sesión.',
             ],

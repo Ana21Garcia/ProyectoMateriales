@@ -82,11 +82,22 @@
                 </a>
             </div>
 
-            <nav class="flex flex-wrap items-center gap-1" aria-label="Menú principal">
+            {{-- En teléfonos el menú se abre con este botón; en pantallas grandes siempre se ve. --}}
+            <button type="button" data-boton-menu aria-controls="menu-principal" aria-expanded="false"
+                    class="relative flex size-10 items-center justify-center rounded-lg text-white/80 transition duration-150 ease-in-out hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-lima focus-visible:outline-none aria-expanded:bg-white/15 aria-expanded:text-white motion-reduce:transition-none lg:hidden">
+                <span class="sr-only">Abrir el menú</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6" data-icono-abrir aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden size-6" data-icono-cerrar aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                @if ($cuentasPorAprobar > 0)
+                    <span class="absolute -top-1 -right-1 inline-flex min-w-5 items-center justify-center rounded-full bg-dorado px-1 text-xs font-bold text-white" aria-hidden="true">{{ $cuentasPorAprobar }}</span>
+                @endif
+            </button>
+
+            <nav id="menu-principal" data-menu-principal class="hidden w-full flex-col gap-1 border-t border-white/10 pt-3 lg:flex lg:w-auto lg:flex-row lg:flex-wrap lg:items-center lg:border-0 lg:pt-0" aria-label="Menú principal">
                 @foreach ($menu as $item)
                     <a href="{{ route($item['ruta']) }}"
                        @class([
-                           'rounded-lg px-4 py-2 text-sm font-semibold transition duration-150 ease-in-out focus-visible:ring-2 focus-visible:ring-lima focus-visible:outline-none motion-reduce:transition-none',
+                           'rounded-lg px-4 py-2.5 text-base font-semibold transition lg:py-2 lg:text-sm duration-150 ease-in-out focus-visible:ring-2 focus-visible:ring-lima focus-visible:outline-none motion-reduce:transition-none',
                            'bg-white/15 text-white' => request()->routeIs($item['patron']),
                            'text-white/70 hover:bg-white/10 hover:text-white' => ! request()->routeIs($item['patron']),
                        ])
@@ -131,10 +142,13 @@
 
     <footer class="bg-oscuro text-white">
         <div class="h-1 bg-lima"></div>
-        <p class="mx-auto max-w-7xl px-4 py-3 text-center text-sm sm:px-6">
-            © 2026 · Departamento de Recursos y Materiales
-        </p>
+        <div class="mx-auto max-w-7xl space-y-2 px-4 py-3 text-center text-sm sm:px-6">
+            @include('partials.pie-legal')
+            <p>© 2026 · Departamento de Recursos y Materiales</p>
+        </div>
     </footer>
+
+    @include('partials.banner-cookies')
 
     <script>
         (() => {

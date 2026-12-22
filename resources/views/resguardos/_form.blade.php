@@ -77,9 +77,11 @@
             </div>
             <div class="flex-1 space-y-2">
                 <input type="file" id="foto_resguardo" name="foto_resguardo" accept="image/jpeg,image/png,image/webp"
+                       data-foto-reducible data-nombre-foto="foto-resguardo-nombre"
                        class="block w-full text-sm text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-institucional file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white file:transition file:duration-150 hover:file:bg-oscuro motion-reduce:file:transition-none"
                        @error('foto_resguardo') aria-invalid="true" aria-describedby="foto-error" @enderror>
-                <p class="text-xs text-slate-500">JPG, PNG o WEBP de hasta 4 MB.{{ $resguardo?->foto_url ? ' Si eliges otra, reemplaza a la actual.' : '' }}</p>
+                <p id="foto-resguardo-nombre" class="hidden truncate text-sm font-semibold text-institucional" aria-live="polite"></p>
+                <p class="text-xs text-slate-500">Puedes tomarla con la cámara o elegirla de la galería. JPG, PNG o WEBP; las fotos grandes se reducen solas.{{ $resguardo?->foto_url ? ' Si eliges otra, reemplaza a la actual.' : '' }}</p>
                 @if ($resguardo?->foto_url)
                     <label class="flex items-center gap-2 text-sm text-guinda">
                         <input type="checkbox" id="quitar_foto" name="quitar_foto" value="1" class="accent-guinda" @checked(old('quitar_foto'))>

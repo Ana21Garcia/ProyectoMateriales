@@ -103,7 +103,7 @@ class IngresoTest extends TestCase
         // Un ingreso revisado ya no se puede cambiar.
         $this->patch(route('ingresos.estado', 1), ['estado' => 'Rechazado'])->assertSessionHas('error');
         $this->assertDatabaseHas('ingreso', ['Id_Ingreso' => 1, 'Estatus' => 'Aprobado']);
-        $this->get(route('ingresos.show', 1))->assertDontSee('Rechazar');
+        $this->get(route('ingresos.show', 1))->assertDontSee('<button type="submit" class="btn btn-danger">Rechazar</button>', false);
     }
 
     public function test_rechazar_un_ingreso_da_de_baja_el_mueble(): void

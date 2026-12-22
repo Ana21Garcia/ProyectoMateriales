@@ -39,6 +39,18 @@ class InicioTest extends TestCase
         $this->get('/')->assertRedirect('/inicio');
     }
 
+    public function test_al_iniciar_sesion_siempre_llega_a_inicio_aunque_haya_abierto_otra_pagina(): void
+    {
+        Usuario::factory()->create(['Correo_Usuario' => 'ana@ejemplo.com']);
+
+        // Por ejemplo, el enlace «Revisar en Personas» de un correo, sin sesión.
+        $this->get(route('personas.index'))->assertRedirect(route('login'));
+
+        $this->withoutMiddleware(ValidateCsrfToken::class)
+            ->post(route('login.store'), ['correo' => 'ana@ejemplo.com', 'contrasena' => 'password'])
+            ->assertRedirect(route('inicio'));
+    }
+
     public function test_muestra_el_resumen_los_accesos_rapidos_y_la_actividad(): void
     {
         $this->actingAs(Usuario::factory()->resguardante()->create(['Nombre_Usuario' => 'Ana']));

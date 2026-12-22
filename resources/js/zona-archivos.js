@@ -1,4 +1,5 @@
 import { confirmar } from './alertas';
+import { asignarArchivos, esImagen, extensionDe, reducirImagen } from './imagenes';
 
 /**
  * Zona para subir archivos arrastrándolos o eligiéndolos (facturas de muebles).
@@ -61,7 +62,7 @@ function iniciarZona(contenedor) {
         const rechazos = [];
 
         for (const archivo of archivos) {
-            const extension = archivo.name.split('.').pop().toLowerCase();
+            const extension = extensionDe(archivo);
             const repetido = [...seleccion, ...aceptados].some((otro) => mismoArchivo(otro, archivo));
 
             if (!extensiones.includes(extension)) {
@@ -98,9 +99,10 @@ function iniciarZona(contenedor) {
      * Refleja la selección en el campo real, el contador de lugares y las tarjetas.
      */
     const actualizar = () => {
-        const transferencia = new DataTransfer();
-        seleccion.forEach((archivo) => transferencia.items.add(archivo));
-        campo.files = transferencia.files;
+        // Navegadores antiguos no dejan cambiar los archivos del campo: se envía lo último que se eligió.
+        if (!asignarArchivos(campo, seleccion)) {
+            seleccion = [...campo.files];
+        }
 
         const quedan = restantes();
         lugares.textContent = quedan === 0
@@ -112,7 +114,7 @@ function iniciarZona(contenedor) {
         zona.setAttribute('aria-disabled', String(llena));
         zona.querySelector('[data-zona-texto]').textContent = llena
             ? 'Ya no quedan lugares. Quita un archivo para elegir otro.'
-            : 'Arrastra aquí los archivos o haz clic para elegirlos';
+            : 'Toca o haz clic aquí para elegir archivos o fotos, o arrástralos';
 
         lista.replaceChildren(...seleccion.map((archivo) => tarjeta(archivo)));
         lista.hidden = seleccion.length === 0;
@@ -125,7 +127,7 @@ function iniciarZona(contenedor) {
         const miniatura = document.createElement('div');
         miniatura.className = 'flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-slate-100 text-xs font-bold';
 
-        if (archivo.type.startsWith('image/')) {
+        if (esImagen(archivo)) {
             if (!vistasPrevias.has(archivo)) {
                 vistasPrevias.set(archivo, URL.createObjectURL(archivo));
             }
@@ -163,10 +165,31 @@ function iniciarZona(contenedor) {
         return elemento;
     };
 
-    // Archivos elegidos con el explorador: se agregan a los que ya estaban.
-    campo.addEventListener('change', () => {
+    /**
+     * Las fotos (de la cámara o la galería del teléfono) se reducen antes de agregarse.
+     */
+    const prepararFotos = async (archivos) => {
+        zona.dataset.procesando = 'true';
+        zona.querySelector('[data-zona-texto]').textContent = 'Preparando los archivos…';
+
+        try {
+            return await Promise.all(archivos.map((archivo) => reducirImagen(archivo)));
+        } finally {
+            delete zona.dataset.procesando;
+        }
+    };
+
+    // Archivos elegidos con el explorador, la cámara o la galería: se agregan a los que ya estaban.
+    campo.addEventListener('change', async () => {
         const elegidos = [...campo.files].filter((archivo) => !seleccion.includes(archivo));
-        const { aceptados, rechazos } = clasificar(elegidos);
+
+        if (elegidos.length === 0) {
+            actualizar();
+
+            return;
+        }
+
+        const { aceptados, rechazos } = clasificar(await prepararFotos(elegidos));
         mostrarAviso(rechazos.join(' '));
         agregar(aceptados);
     });
@@ -202,7 +225,7 @@ function iniciarZona(contenedor) {
         profundidad = 0;
         resaltar(false);
 
-        const { aceptados, rechazos } = clasificar([...evento.dataTransfer.files]);
+        const { aceptados, rechazos } = clasificar(await prepararFotos([...evento.dataTransfer.files]));
         mostrarAviso(rechazos.join(' '));
 
         if (aceptados.length === 0) {

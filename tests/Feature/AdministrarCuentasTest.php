@@ -93,6 +93,15 @@ class AdministrarCuentasTest extends TestCase
         $this->assertStringContainsString(route('login'), $html);
     }
 
+    public function test_los_enlaces_del_correo_usan_la_direccion_de_la_red(): void
+    {
+        config(['app.url' => 'http://192.168.1.94:8000']);
+
+        $html = (string) (new CuentaAprobada)->toMail($this->administrador)->render();
+
+        $this->assertStringContainsString('href="http://192.168.1.94:8000/iniciar-sesion"', $html);
+    }
+
     public function test_valida_la_aprobacion(): void
     {
         $solicitud = $this->solicitud();

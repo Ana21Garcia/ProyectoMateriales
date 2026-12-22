@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 
 /**
  * Cuenta de acceso y responsable de bienes (tabla usuario).
@@ -26,8 +27,9 @@ use Illuminate\Notifications\Notifiable;
  * @property ?string $Estatus
  * @property ?string $Foto_Usuario Ruta de la foto de perfil en el disco privado.
  * @property ?TamanoLetra $Tamano_Letra Tamaño de letra elegido en «Ajustes de cuenta».
+ * @property ?Carbon $Terminos_Aceptados Cuándo aceptó los Términos y el Aviso de privacidad.
  */
-#[Fillable(['Nombre_Usuario', 'Correo_Usuario', 'APaterno_Usuario', 'AMaterno_Responsable', 'Contra_Usuario', 'Area_adscripcion', 'Estatus', 'Foto_Usuario', 'Tamano_Letra'])]
+#[Fillable(['Nombre_Usuario', 'Correo_Usuario', 'APaterno_Usuario', 'AMaterno_Responsable', 'Contra_Usuario', 'Area_adscripcion', 'Estatus', 'Foto_Usuario', 'Tamano_Letra', 'Terminos_Aceptados'])]
 #[Hidden(['Contra_Usuario'])]
 class Usuario extends Authenticatable
 {
@@ -60,6 +62,7 @@ class Usuario extends Authenticatable
         return [
             'Contra_Usuario' => 'hashed',
             'Tamano_Letra' => TamanoLetra::class,
+            'Terminos_Aceptados' => 'datetime',
         ];
     }
 
